@@ -11,4 +11,4 @@ Webbverktyg för renhållningsenheten i Kungälvs kommun, publicerade med GitHub
 
 ## Ändra startsidan
 
-Texterna på startsidan (rubrik, korten och jämförelsen 2026–2027) ligger samlade i blocket `CONTENT` längst ned i `index.html`. Ändra texten mellan citattecknen och spara, så uppdateras sidan. Färger och typsnitt finns som variabler överst i samma fil (`--bg`, `--ink`, `--sun`, `--coral` med flera).
+Texterna på startsidan (rubriken och de tre korten) ligger samlade i blocket `CONTENT` längst ned i `index.html`. Ett nytt verktyg läggs till som en ny rad under `tools`. Ändra texten mellan citattecknen och spara, så uppdateras sidan. Färger och typsnitt finns som variabler överst i samma fil (`--bg`, `--ink`, `--sun`, `--coral` med flera).

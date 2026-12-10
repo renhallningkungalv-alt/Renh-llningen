@@ -8,345 +8,114 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
 <style>
 /* BRIEF   samma som kalkylatorerna: varm, exakt och stillsamt påkostad offentlig service
-   MOTIV   logotypens fyrfärgade ring: hjälte, munkdiagram på korten, markör och höjningens fördelning
-   FÄRG    porslin botten, fjordgrön text och knappar, solgult för vägvisning, korall för talet som betyder något
-   RÖRELSE expo.out, 1,2 s för stora rörelser och 0,2 s för gränssnitt. Bakgrunden rör sig alltid lugnt */
+   MOTIV   logotypens fyrfärgade ring: logga, ringar på korten och markören
+   SIDAN   bara valet av verktyg, direkt i första vyn. Inga effekter som kräver att man skrollar */
 :root{color-scheme:light;
   --bg:#f5f8f4;--ink:#12332f;--mute:#4b6763;--line:rgba(18,51,47,.12);--panel:rgba(255,255,255,.82);--solid:#fbfcfa;
-  --brand:#0f5c55;--sun:#ffd66b;--coral:#e8553a;
-  --s1:#1e9e8c;--s2:#f2603f;--s3:#3d9be9;--s4:#f5b82e;
-  --ease:cubic-bezier(.16,1,.3,1);--sh:0 40px 70px -40px rgba(18,51,47,.45),0 2px 6px rgba(18,51,47,.05);
+  --brand:#0f5c55;--sun:#ffd66b;--s1:#1e9e8c;--s2:#f2603f;--s3:#3d9be9;--s4:#f5b82e;
+  --sh:0 40px 70px -40px rgba(18,51,47,.45),0 2px 6px rgba(18,51,47,.05);
   --disp:Fraunces,Georgia,serif;--text:Figtree,system-ui,sans-serif;--r:26px}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--bg);scroll-padding-top:90px}
-html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
-body{margin:0;color:var(--ink);font:17px/1.6 var(--text);overflow-x:clip}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.6 var(--text);min-height:100svh;display:flex;flex-direction:column}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:-2;display:block;background:radial-gradient(60% 50% at 20% 10%,#dcefe7,transparent),radial-gradient(50% 50% at 85% 20%,#fff1c7,transparent),radial-gradient(60% 60% at 70% 90%,#dcebf8,transparent),var(--bg)}
 .grain{position:fixed;inset:-50%;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr 1.2s steps(6) infinite}
 @keyframes gr{0%,100%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-5%)}75%{transform:translate(-6%,-2%)}}
-h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:-.02em;margin:0;font-optical-sizing:auto}
-a{color:var(--brand)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,20px)}
-.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px}
-.skip:focus{top:12px}
-:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
+h1,h2{font-family:var(--disp);font-weight:600;letter-spacing:-.02em;margin:0;font-optical-sizing:auto}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 max(4vw,20px)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:4px;border-radius:12px}
 
-/* topp */
-.top{position:fixed;inset:0 0 auto;z-index:40;padding:14px 0;border-bottom:1px solid transparent;transition:background-color .3s,border-color .3s}
-.top.sc{background:rgba(245,248,244,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom-color:var(--line)}
-.top .wrap{display:flex;align-items:center;gap:20px}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:700;line-height:1.15}
-.logo small{display:block;font-weight:500;color:var(--mute);font-size:13px}
-.logo svg{width:34px;height:34px}
-.nav{position:relative;display:flex;gap:2px;margin-left:auto;padding:5px;border-radius:999px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.nav a{position:relative;z-index:1;padding:8px 16px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
-.nav .ind{position:absolute;z-index:0;top:5px;left:0;height:calc(100% - 10px);width:0;border-radius:999px;background:var(--sun);box-shadow:0 6px 16px -8px rgba(196,140,0,.7)}
+header{padding:clamp(22px,4vh,44px) 0 clamp(18px,3.5vh,36px)}
+header .wrap{display:flex;align-items:center;gap:18px}
+.logo{width:54px;height:54px;flex:none}
+h1{font-size:clamp(30px,3.6vw,52px);line-height:1}
+h1 small{display:block;font-family:var(--text);font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin-bottom:8px}
 
-/* hjälte */
-.hero{min-height:100svh;display:grid;align-items:center;padding:120px 0 60px;position:relative}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,80px);align-items:center}
-.eyebrow{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
-.eyebrow i{width:28px;height:2px;background:currentColor;display:block}
-.hero h1{font-size:clamp(44px,5.6vw,84px);line-height:.95;margin:18px 0 26px;font-kerning:none;text-wrap:balance}
-.hero h1 .w,.hero h1 > *{white-space:nowrap}
-.hero h1 [class*="mask"]{padding:0 .04em .18em;margin:0 -.04em -.18em}
-.hero h1 em{font-style:italic;font-weight:500;color:var(--brand)}
-.lead{font-size:clamp(18px,1.6vw,21px);color:var(--mute);max-width:46ch;margin:0 0 34px}
-.cta{display:inline-flex;align-items:center;gap:12px;padding:16px 26px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:16px;box-shadow:var(--sh)}
-.cta svg{width:18px;height:18px}
-.stage{position:relative;aspect-ratio:1;width:100%;max-width:540px;justify-self:center}
-.stage .ringw{position:absolute;inset:0}
-.stage svg{width:100%;height:100%;overflow:visible}
-.stage .core{position:absolute;inset:27%;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sh)}
-.core b{display:block;font-family:var(--disp);font-size:clamp(40px,5.4vw,76px);line-height:1;letter-spacing:-.03em;color:var(--ink)}
-.core span{display:block;font-size:14px;color:var(--mute);font-weight:600;margin-top:6px}
-.dot{position:absolute;border-radius:50%;}
-.hint{position:absolute;left:50%;bottom:26px;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute)}
-.hint i{width:2px;height:40px;background:linear-gradient(var(--mute),transparent);display:block;transform-origin:top}
-
-/* verktyg */
-.sec{padding:clamp(70px,10vw,140px) 0}
-.sh{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:clamp(28px,4vw,52px)}
-.sh h2{font-size:clamp(38px,5.2vw,72px);line-height:1}
-.sh p{max-width:40ch;color:var(--mute);margin:0}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px);perspective:1200px}
-.cw{display:flex}
-.card{position:relative;flex:1;display:flex;flex-direction:column;gap:10px;min-height:560px;padding:28px 28px 30px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);color:inherit;text-decoration:none;box-shadow:var(--sh);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transform-style:preserve-3d;overflow:hidden}
-.card::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(255,214,107,.28),transparent 60%);opacity:0;transition:opacity .3s}
+main{flex:1;display:flex;padding-bottom:clamp(20px,4vh,48px)}
+.cards{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);perspective:1200px}
+.card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:min(560px,calc(100svh - 230px));padding:clamp(22px,2.4vw,32px);border-radius:var(--r);background:var(--panel);border:1px solid var(--line);color:inherit;text-decoration:none;box-shadow:var(--sh);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transform-style:preserve-3d;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--c) 22%,transparent),transparent 60%);opacity:0;transition:opacity .3s}
 .card:hover::before,.card:focus-visible::before{opacity:1}
-.card .tag{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--ink)}
-.card .tag i{width:9px;height:9px;border-radius:50%;background:var(--c)}
-.vis{position:relative;height:250px;margin:6px 0 10px;display:grid;place-items:center}
-.vis svg{width:220px;height:220px;overflow:visible}
-.vis .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
-.vis .mid b{display:block;font-family:var(--disp);font-size:38px;line-height:1;letter-spacing:-.02em}
-.vis .mid span{display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin-top:4px}
-.card h3{font-size:30px;line-height:1.1}
-.card p{margin:0;color:var(--mute)}
-.card .go{margin-top:auto;padding-top:18px;display:flex}
-.pill{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:15px}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:color-mix(in srgb,var(--c) 14%,#fff)}
+.tag i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.vis{flex:1;width:100%;min-height:180px;display:grid;place-items:center;position:relative}
+.vis svg{width:min(240px,80%);height:auto;overflow:visible}
+.vis .yr{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--disp);font-weight:600;font-size:clamp(40px,4vw,58px);letter-spacing:-.03em;pointer-events:none}
+.card h2{font-size:clamp(26px,2.4vw,34px);line-height:1.08}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:15.5px}
 .pill svg{width:16px;height:16px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);font-weight:500}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend i{width:9px;height:9px;border-radius:2px;display:block}
 
-/* jämförelse */
-.cmp .grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,80px);align-items:center;min-height:100vh}
-.steps{position:relative;min-height:300px}
-.step{position:absolute;inset:0 0 auto}
-.step .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sun);font-weight:700;font-size:15px;margin-bottom:14px}
-.step h3{font-size:clamp(28px,3.2vw,42px);line-height:1.08;margin-bottom:14px}
-.step p{margin:0;color:var(--mute);font-size:18px;max-width:42ch}
-.prog{display:flex;gap:6px;margin-top:28px}
-.prog i{height:4px;flex:1;max-width:46px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
-.prog i b{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(0)}
-.panel{position:relative;padding:clamp(22px,3vw,40px);border-radius:var(--r);background:var(--solid);border:1px solid var(--line);box-shadow:var(--sh)}
-.tot{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:22px}
-.tot .yr{font-size:14px;font-weight:700;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
-.tot b{display:block;font-family:var(--disp);font-size:clamp(48px,6vw,84px);line-height:1;letter-spacing:-.03em;color:var(--coral)}
-.tot .delta{font-weight:700;font-size:16px;padding:6px 12px;border-radius:999px;background:#ffe9e2;color:#9b2e13}
-.rows{display:grid;gap:22px}
-.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 18px;align-items:center;border-radius:12px;padding:4px;margin:-4px}
-.row .lb{font-weight:700;font-size:16px;line-height:1.2}
-.row .lb small{display:block;font-weight:500;color:var(--mute);font-size:13px}
-.bars{display:grid;gap:6px}
-.bar{position:relative;height:22px;display:flex;align-items:center}
-.bar .f{height:100%;border-radius:4px;background:var(--c);transform-origin:left;width:var(--w)}
-.bar.old .f{background:color-mix(in srgb,var(--c) 32%,#fff)}
-.bar .v{position:absolute;left:calc(var(--w) + 10px);font-size:14px;font-weight:600;white-space:nowrap;color:var(--ink)}
-.bar .v small{color:var(--mute);font-weight:500}
-.split{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
-.split .lb{font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
-.split .lb span{color:var(--mute);font-weight:500}
-.sb{display:flex;gap:4px;height:30px}
-.sb i{display:block;height:100%;border-radius:4px;transform-origin:left;position:relative}
-.sbl{display:flex;gap:4px;margin-top:8px;font-size:13.5px;font-weight:600}
-.sbl span{display:flex;align-items:center;gap:6px;min-width:0}
-.sbl i{width:9px;height:9px;border-radius:2px;display:block;flex:none}
-.tip{position:absolute;z-index:5;pointer-events:none;max-width:260px;padding:10px 14px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;line-height:1.4;box-shadow:var(--sh);opacity:0;transition:opacity .15s}
-.tip.on{opacity:1}
-.note{font-size:14px;color:var(--mute);margin:18px 0 0}
+footer{padding:0 0 24px;color:var(--mute);font-size:13.5px}
 
-footer{padding:40px 0 60px;color:var(--mute);font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:24px}
-
-/* markör */
 .cur{position:fixed;left:0;top:0;z-index:90;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;opacity:0}
 .cur svg{width:100%;height:100%}
 @media (hover:none),(pointer:coarse){.cur{display:none}}
 
-/* telefon */
-.tabs{display:none}
 @media (max-width:900px){
-  .hero .wrap,.cmp .grid{grid-template-columns:1fr}
-  .stage{max-width:360px;order:-1}
   .cards{grid-template-columns:1fr}
-  .card{min-height:0}
-  .sh{flex-direction:column;align-items:start}
-  .cmp .grid{min-height:0}
-  .steps{min-height:0;display:grid;gap:26px}
-  .step{position:static}
-  .prog{display:none}
-}
-@media (max-width:760px){
-  .nav{display:none}
-  .hero{padding-top:96px;min-height:auto}
-  .hero h1{font-size:10.4vw}
-  .hint{display:none}
-  .row{grid-template-columns:1fr}
-  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-  .tabs{display:flex;position:fixed;z-index:50;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;gap:4px;border-radius:22px;background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:var(--sh)}
-  .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:16px;text-decoration:none;color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.2;text-align:center}
-  .tabs a i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+  header{padding:18px 0 16px}
+  .logo{width:44px;height:44px}
+  h1 small{font-size:12px;margin-bottom:6px}
+  .cards{gap:12px}
+  .card{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 96px;grid-template-areas:"tag vis" "h vis" "go vis";align-items:center;gap:8px 14px;padding:18px 18px 18px 20px}
+  .tag{grid-area:tag;justify-self:start;font-size:11.5px;padding:5px 10px;white-space:nowrap}.card h2{grid-area:h;font-size:23px}.go{grid-area:go;padding-top:4px}
+  .vis{grid-area:vis;width:96px;min-height:96px}
+  .vis svg{width:96px}
+  .vis .yr{font-size:21px}
+  .pill{padding:10px 18px;font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){.grain{animation:none}.card::before{transition:none}}
 </style></head>
 <body>
-<a class="skip" href="#verktyg">Hoppa till verktygen</a>
 <canvas id="sky" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>
 <div class="cur" aria-hidden="true"><svg viewBox="0 0 32 32"><g fill="none" stroke-width="4"><circle cx="16" cy="16" r="11" stroke="#1e9e8c" stroke-dasharray="30 69" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f2603f" stroke-dasharray="28 72" stroke-dashoffset="-32" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#3d9be9" stroke-dasharray="20 80" stroke-dashoffset="-62" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f5b82e" stroke-dasharray="14 86" stroke-dashoffset="-84" pathLength="100"/></g></svg></div>
 
-<header class="top"><div class="wrap">
-  <a class="logo" href="#top" aria-label="Renhållningen, till början"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="5"><circle cx="16" cy="16" r="11" stroke="#1e9e8c" stroke-dasharray="30 69" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f2603f" stroke-dasharray="28 72" stroke-dashoffset="-32" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#3d9be9" stroke-dasharray="20 80" stroke-dashoffset="-62" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f5b82e" stroke-dasharray="14 86" stroke-dashoffset="-84" pathLength="100"/></g></svg><span>Renhållningen<small>Kungälvs kommun</small></span></a>
-  <nav class="nav" aria-label="Avsnitt"><span class="ind" aria-hidden="true"></span><a href="#top" data-s="top">Start</a><a href="#verktyg" data-s="verktyg">Verktyg</a><a href="#andringar" data-s="andringar">2026 och 2027</a></nav>
+<header><div class="wrap">
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><g id="logo" fill="none" stroke-width="5"><circle cx="16" cy="16" r="11" stroke="#1e9e8c" stroke-dasharray="30 70" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f2603f" stroke-dasharray="28 72" stroke-dashoffset="-32" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#3d9be9" stroke-dasharray="20 80" stroke-dashoffset="-62" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f5b82e" stroke-dasharray="14 86" stroke-dashoffset="-84" pathLength="100"/></g></svg>
+  <h1><small id="eb"></small><span id="h1"></span></h1>
 </div></header>
 
-<main>
-  <section class="hero" id="top">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow" id="eb"></span>
-        <h1 id="h1"></h1>
-        <p class="lead" id="lead"></p>
-        <a class="cta mag" href="#verktyg"><span id="cta"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
-      </div>
-      <div class="stage" aria-hidden="true">
-        <div class="ringw"><svg viewBox="0 0 200 200"><g id="ring" fill="none" stroke-width="30" stroke-linecap="butt"></g></svg></div>
-        <div class="core"><div><b id="coreN">3</b><span id="coreL">verktyg</span></div></div>
-      </div>
-    </div>
-    <div class="hint" aria-hidden="true"><span>Skrolla</span><i></i></div>
-  </section>
+<main><div class="wrap" style="display:flex"><nav class="cards" id="cards" aria-label="Verktyg"></nav></div></main>
+<footer><div class="wrap" id="foot"></div></footer>
 
-  <section class="sec" id="verktyg" aria-labelledby="vh">
-    <div class="wrap">
-      <div class="sh"><h2 id="vh"></h2><p id="vp"></p></div>
-      <div class="cards" id="cards"></div>
-    </div>
-  </section>
-
-  <section class="sec cmp" id="andringar" aria-labelledby="ah">
-    <div class="wrap">
-      <div class="grid">
-        <div>
-          <span class="eyebrow" id="ae"></span>
-          <h2 id="ah" style="font-size:clamp(38px,5vw,66px);line-height:1;margin:16px 0 34px"></h2>
-          <div class="steps" id="steps"></div>
-          <div class="prog" id="prog" aria-hidden="true"></div>
-        </div>
-        <figure class="panel" id="panel" style="margin:0">
-          <figcaption class="tot">
-            <div><span class="yr" id="totY"></span><b id="totN"></b></div>
-            <span class="delta" id="totD"></span>
-          </figcaption>
-          <div class="rows" id="rows"></div>
-          <div class="split" id="split"></div>
-          <p class="note" id="note"></p>
-          <div class="tip" id="tip" role="status" aria-live="polite"></div>
-        </figure>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer><div class="wrap"><span id="foot"></span><span id="foot2"></span></div></footer>
-<nav class="tabs" id="tabs" aria-label="Verktyg"></nav>
-<noscript><div class="wrap" style="padding:20px"><a href="avfallskalkylator-2027/">Avfallskalkylator 2027</a> · <a href="avfallskalkylator-2026/">Avfallskalkylator 2026</a> · <a href="avfallsutrymme/">Dimensionering av avfallsutrymme</a></div></noscript>
+<noscript><div class="wrap"><a href="avfallskalkylator-2027/">Avfallskalkylator 2027</a> · <a href="avfallskalkylator-2026/">Avfallskalkylator 2026</a> · <a href="avfallsutrymme/">Dimensionering av avfallsutrymme</a></div></noscript>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
 <script>
 /* ================= INNEHÅLL: ändra texterna här ================= */
 const CONTENT = {
-  eyebrow: "Kungälvs kommun · renhållningsenheten",
-  title: "Renhållningens <em>verktyg</em>",
-  lead: "Räkna ut årsavgiften enligt avfallstaxan 2027 eller 2026, eller dimensionera ett avfallsutrymme. Välj verktyg nedan.",
-  cta: "Välj verktyg",
-  toolsTitle: "Tre verktyg",
-  toolsLead: "Kalkylatorerna bygger på taxan för respektive år, och de visar paragrafen för varje del av avgiften.",
+  eyebrow: "Renhållningen · Kungälvs kommun",
+  title: "Välj verktyg",
   tools: [
-    {href: "avfallskalkylator-2027/", tag: "Avfallstaxa 2027", c: "#1e9e8c", title: "Avfallskalkylator 2027",
-     text: "Årsavgift för villa, fritidshus, flerbostadshus, verksamhet och enskilt avlopp enligt taxan som gäller från 1 januari 2027.",
-     cta: "Öppna kalkylatorn", donut: {year: 2027, parts: [1450, 990, 574]}},
-    {href: "avfallskalkylator-2026/", tag: "Avfallstaxa 2026", c: "#3d9be9", title: "Avfallskalkylator 2026",
-     text: "Samma kalkylator enligt 2026 års taxa, för jämförelser och ärenden som gäller i år.",
-     cta: "Öppna kalkylatorn", donut: {year: 2026, parts: [1390, 950, 574]}},
-    {href: "avfallsutrymme/", tag: "Avfallsutrymme", c: "#f2603f", title: "Dimensionering av avfallsutrymme",
-     text: "Räkna fram antal kärl och se en skalenlig skiss av utrymmet.",
-     cta: "Öppna verktyget", plan: true}
+    {href: "avfallskalkylator-2027/", tag: "Avfallstaxa 2027", c: "#1e9e8c", title: "Avfallskalkylator 2027", ring: "2027", cta: "Öppna"},
+    {href: "avfallskalkylator-2026/", tag: "Avfallstaxa 2026", c: "#3d9be9", title: "Avfallskalkylator 2026", ring: "2026", cta: "Öppna"},
+    {href: "avfallsutrymme/", tag: "Avfallsutrymme", c: "#f2603f", title: "Dimensionering av avfallsutrymme", plan: true, cta: "Öppna"}
   ],
-  partNames: ["Grundavgift", "Hämtningsavgift", "Viktavgift"],
-  donutNote: "Taxans exempelvilla",
-  change: {
-    eyebrow: "Från 2026 till 2027",
-    title: "Vad händer med avgiften för en villa?",
-    parts: [
-      {n: "Grundavgift", par: "2.1", a: 1390, b: 1450},
-      {n: "Hämtningsavgift", par: "2.3", a: 950, b: 990},
-      {n: "Viktavgift", par: "2.2", a: 574, b: 574, note: "239 kg × 2,40 kr båda åren"}
-    ],
-    steps: [
-      {h: "Taxans egen exempelvilla", p: "Villan har 190 l kärl för restavfall och 140 l för matavfall med hämtning varannan vecka, och den lämnar 239 kg restavfall per år. År 2026 blir årsavgiften 2 914 kr."},
-      {h: "Grundavgiften höjs med 60 kr", p: "Grundavgiften går från 1 390 till 1 450 kr (2.1). Den betalas av alla bostäder, oavsett kärl och tömning."},
-      {h: "Hämtningsavgiften höjs med 40 kr", p: "Samma kärl och samma intervall kostar 990 kr i stället för 950 kr (2.3)."},
-      {h: "Viktavgiften är oförändrad", p: "Viktavgiften är 2,40 kr per kilo båda åren, och därför kostar 239 kg restavfall 574 kr både 2026 och 2027 (2.2)."},
-      {h: "Sammanlagt 100 kr mer", p: "Årsavgiften blir 3 014 kr 2027, alltså 100 kr eller 3,4 procent mer än 2026. Tre femtedelar av höjningen kommer från grundavgiften."}
-    ],
-    note: "Källa: Kungälvs avfallstaxa 2026 (KS2025/1807) och 2027 (KS2026/1505), räkneexemplet i kapitlet Exempel på avgifter."
-  },
-  foot: "Renhållning, Kungälvs kommun · internt verktyg",
-  foot2: "Beräkningarna är uppskattningar. Kontrollera alltid mot fakturan och taxan."
+  foot: "Internt verktyg för renhållningsenheten"
 };
 /* ================================================================ */
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const kr = v => new Intl.NumberFormat("sv-SE").format(Math.round(v)).replace(/ /g, " ") + " kr";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
-const SC = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)"];
+const C = CONTENT, COL = ["#1e9e8c", "#f2603f", "#3d9be9", "#f5b82e"], SEG = [[30, 0], [28, 32], [20, 62], [14, 84]];
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-const C = CONTENT;
 
-/* ---------- fyll sidan från CONTENT ---------- */
-$("#eb").innerHTML = "<i></i>" + esc(C.eyebrow);
-$("#h1").innerHTML = C.title;
-$("#lead").textContent = C.lead; $("#cta").textContent = C.cta;
-$("#vh").textContent = C.toolsTitle; $("#vp").textContent = C.toolsLead;
-$("#coreN").textContent = C.tools.length;
-$("#foot").textContent = C.foot; $("#foot2").textContent = C.foot2;
-
-/* stora ringen: logotypens fyra segment */
-const RING = [[30, 0], [28, 32], [20, 62], [14, 84]];
-$("#ring").innerHTML = RING.map(([len, off], i) => `<circle cx="100" cy="100" r="80" pathLength="100" stroke="${["#1e9e8c", "#f2603f", "#3d9be9", "#f5b82e"][i]}" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${-off}" data-len="${len}"/>`).join("")
-  + '<circle cx="100" cy="100" r="98" stroke="rgba(18,51,47,.12)" stroke-width="1" pathLength="100" stroke-dasharray="1 2"/>';
-
-/* munkdiagram för ett kalkylatorkort */
-const donut = d => {
-  const tot = d.parts.reduce((a, b) => a + b, 0), gap = 1.6; let acc = 0;
-  const segs = d.parts.map((v, i) => { const len = v / tot * 100 - gap, s = `<circle class="seg" cx="60" cy="60" r="48" pathLength="100" stroke="${SC[i]}" stroke-dasharray="${len.toFixed(2)} ${(100 - len).toFixed(2)}" stroke-dashoffset="${(-acc - gap / 2).toFixed(2)}" data-len="${len.toFixed(2)}"/>`; acc += v / tot * 100; return s; }).join("");
-  return `<svg viewBox="0 0 120 120" role="img" aria-label="${esc(C.donutNote)} ${d.year}: ${d.parts.map((v, i) => C.partNames[i] + " " + kr(v)).join(", ")}, totalt ${kr(tot)}"><g class="dg" fill="none" stroke-width="16" transform="rotate(-90 60 60)">${segs}</g></svg>
-    <div class="mid"><div><b class="cnt" data-v="${tot}">${kr(tot)}</b><span>${esc(C.donutNote)} ${d.year}</span></div></div>`;
-};
-/* abstrakt planskiss för avfallsutrymmet */
-const plan = () => {
-  let s = '<svg viewBox="0 0 200 150" role="img" aria-label="Skiss av ett avfallsutrymme med kärl"><rect x="10" y="10" width="180" height="130" rx="6" fill="none" stroke="var(--ink)" stroke-width="2.5" class="wall"/><path d="M80 140h40" stroke="var(--solid)" stroke-width="5"/><path d="M80 140a40 40 0 0 1 40-40" fill="none" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="3 3" class="door"/>';
-  const bins = [["#1e9e8c", 22], ["#1e9e8c", 50], ["#f2603f", 78], ["#3d9be9", 106], ["#f5b82e", 134], ["#f2603f", 162]];
-  bins.forEach(([c, x], i) => { s += `<rect class="bin" x="${x - 12}" y="20" width="24" height="30" rx="4" fill="${c}"/>`; });
-  s += '<path d="M24 66h152" stroke="rgba(18,51,47,.25)" stroke-width="1" stroke-dasharray="2 4"/><text x="100" y="82" text-anchor="middle" font-size="9" font-weight="600" fill="var(--mute)" font-family="Figtree">fri yta för hantering</text></svg>';
-  return s + '<div class="mid" style="place-items:end center;padding-bottom:4px"><span>Skalenlig skiss i verktyget</span></div>';
-};
-$("#cards").innerHTML = C.tools.map(t => `<div class="cw"><a class="card" href="${t.href}" style="--c:${t.c}">
+$("#eb").textContent = C.eyebrow; $("#h1").textContent = C.title; $("#foot").textContent = C.foot;
+/* kalkylatorkort: logotypens ring med årtalet i mitten. Avfallsutrymme: abstrakt planskiss */
+const ring = t => `<svg viewBox="0 0 120 120"><g class="rg" fill="none" stroke-width="15">${SEG.map(([l, o], i) => `<circle class="seg" cx="60" cy="60" r="46" pathLength="100" stroke="${COL[i]}" stroke-dasharray="${l} ${100 - l}" stroke-dashoffset="${-o}"/>`).join("")}</g></svg><span class="yr">${esc(t.ring)}</span>`;
+const plan = () => '<svg viewBox="0 0 200 150"><rect class="wall" x="10" y="10" width="180" height="130" rx="6" fill="none" stroke="#12332f" stroke-width="2.5" pathLength="100"/><path d="M80 140h40" stroke="#fbfcfa" stroke-width="5"/><path d="M80 140a40 40 0 0 1 40-40" fill="none" stroke="#4b6763" stroke-width="1.2" stroke-dasharray="3 3"/>'
+  + [["#1e9e8c", 22], ["#1e9e8c", 50], ["#f2603f", 78], ["#3d9be9", 106], ["#f5b82e", 134], ["#f2603f", 162]].map(([c, x]) => `<rect class="bin" x="${x - 12}" y="20" width="24" height="30" rx="4" fill="${c}"/>`).join("") + '</svg>';
+$("#cards").innerHTML = C.tools.map(t => `<a class="card" href="${t.href}" style="--c:${t.c}">
   <span class="tag"><i></i>${esc(t.tag)}</span>
-  <div class="vis">${t.donut ? donut(t.donut) : plan()}</div>
-  ${t.donut ? `<div class="legend" aria-hidden="true">${C.partNames.map((n, i) => `<span><i style="background:${SC[i]}"></i>${n}</span>`).join("")}</div>` : ""}
-  <h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>
-  <span class="go"><span class="pill mag">${esc(t.cta)}${ARROW}</span></span></a></div>`).join("");
-$("#tabs").innerHTML = C.tools.map(t => `<a href="${t.href}" style="--c:${t.c}"><i></i>${esc(t.title.replace("Dimensionering av avfallsutrymme", "Avfallsutrymme").replace("Avfallskalkylator ", "Kalkylator "))}</a>`).join("");
-
-/* jämförelsen */
-const X = C.change, A = X.parts.reduce((a, p) => a + p.a, 0), B = X.parts.reduce((a, p) => a + p.b, 0);
-const MAX = Math.max(...X.parts.map(p => Math.max(p.a, p.b))) * 1.25;
-$("#ae").innerHTML = "<i></i>" + esc(X.eyebrow); $("#ah").textContent = X.title; $("#note").textContent = X.note;
-$("#steps").innerHTML = X.steps.map((s, i) => `<div class="step" data-i="${i}"><span class="n" aria-hidden="true">${i + 1}</span><h3>${esc(s.h)}</h3><p>${esc(s.p)}</p></div>`).join("");
-$("#prog").innerHTML = X.steps.map(() => "<i><b></b></i>").join("");
-$("#rows").innerHTML = X.parts.map((p, i) => {
-  const d = p.b - p.a;
-  return `<div class="row" tabindex="0" data-i="${i}" style="--c:${SC[i]}" aria-label="${esc(p.n)}: ${kr(p.a)} 2026 och ${kr(p.b)} 2027${d ? ", " + (d > 0 ? "plus " : "minus ") + kr(Math.abs(d)) : ", oförändrad"} (${p.par})">
-    <div class="lb">${esc(p.n)}<small>${d ? (d > 0 ? "+" : "−") + kr(Math.abs(d)) : "oförändrad"} · ${p.par}</small></div>
-    <div class="bars" aria-hidden="true">
-      <div class="bar old" style="--w:${(p.a / MAX * 100).toFixed(2)}%"><span class="f"></span><span class="v">${kr(p.a)} <small>2026</small></span></div>
-      <div class="bar new" style="--w:${(p.b / MAX * 100).toFixed(2)}%"><span class="f"></span><span class="v">${kr(p.b)} <small>2027</small></span></div>
-    </div></div>`; }).join("");
-const inc = X.parts.map((p, i) => ({n: p.n, d: p.b - p.a, c: SC[i]})).filter(x => x.d > 0);
-$("#split").innerHTML = `<div class="lb">Så fördelas höjningen <span>+${kr(B - A)}</span></div><div class="sb" role="img" aria-label="Höjningen på ${kr(B - A)}: ${inc.map(x => x.n.toLowerCase() + " " + kr(x.d)).join(" och ")}">${inc.map(x => `<i style="background:${x.c};flex:${x.d}"></i>`).join("")}</div><div class="sbl" aria-hidden="true">${inc.map(x => `<span style="flex:${x.d}"><i style="background:${x.c}"></i>${esc(x.n)} +${kr(x.d)}</span>`).join("")}</div>`;
-const setTot = (v, yr) => { $("#totN").textContent = kr(v); $("#totY").textContent = "Årsavgift " + yr; const d = v - A; $("#totD").textContent = d > 0.5 ? "+" + kr(d) + " mot 2026" : "Utgångsläge 2026"; };
-setTot(B, 2027);
-
-/* verktygstips bredvid stapeln, med hovring, tryck, fokus och Escape */
-const tip = $("#tip"), panel = $("#panel");
-const showTip = row => { const p = X.parts[+row.dataset.i], d = p.b - p.a, r = row.querySelector(".bar.new .f").getBoundingClientRect(), pr = panel.getBoundingClientRect();
-  tip.innerHTML = `<b>${esc(p.n)}</b> (${p.par})<br>2026: ${kr(p.a)} · 2027: ${kr(p.b)}<br>${d ? "Skillnad " + (d > 0 ? "+" : "−") + kr(Math.abs(d)) : (p.note || "Oförändrad")}`;
-  tip.classList.add("on"); const tw = tip.offsetWidth; let x = r.right - pr.left + 14; if (x + tw > pr.width - 8) x = Math.max(8, r.right - pr.left - tw - 14);
-  tip.style.left = x + "px"; tip.style.top = (r.top - pr.top - 8) + "px"; };
-const hideTip = () => tip.classList.remove("on");
-$$(".row").forEach(r => { r.addEventListener("mouseenter", () => showTip(r)); r.addEventListener("mouseleave", hideTip); r.addEventListener("focus", () => showTip(r)); r.addEventListener("blur", hideTip); r.addEventListener("click", () => tip.classList.contains("on") ? hideTip() : showTip(r)); });
-addEventListener("keydown", e => { if (e.key === "Escape") hideTip(); });
+  <div class="vis" aria-hidden="true">${t.plan ? plan() : ring(t)}</div>
+  <h2>${esc(t.title)}</h2>
+  <span class="go"><span class="pill mag">${esc(t.cta)}${ARROW}</span></span></a>`).join("");
 
 /* ---------- bakgrund: pastellvatten som aldrig står still ---------- */
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 (() => {
-  const cv = $("#sky"), gl = cv.getContext("webgl", {antialias: false, premultipliedAlpha: false}); if (!gl) return;
+  const cv = $("#sky"), gl = cv.getContext("webgl", {antialias: false}); if (!gl) return;
   const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const fs = `precision mediump float;uniform vec2 R;uniform float T;uniform vec2 M;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -369,133 +138,55 @@ const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   size(); addEventListener("resize", size);
   let mx = 0, my = 0, tx = 0, ty = 0, run = true, t0 = performance.now();
   addEventListener("pointermove", e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, {passive: true});
-  document.addEventListener("visibilitychange", () => { run = !document.hidden; if (run && !RM) requestAnimationFrame(loop); });
   const draw = t => { mx += (tx - mx) * .03; my += (ty - my) * .03; gl.uniform1f(uT, t); gl.uniform2f(uM, mx, -my); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const loop = now => { if (!run) return; draw((now - t0) / 1000 + 20); requestAnimationFrame(loop); };
+  document.addEventListener("visibilitychange", () => { run = !document.hidden; if (run && !RM) requestAnimationFrame(loop); });
   if (RM) draw(32); else requestAnimationFrame(loop);
 })();
 
-/* menyraden får en egen yta när sidan har skrollats */
-const topBar = $(".top"), onSc = () => topBar.classList.toggle("sc", scrollY > 40); addEventListener("scroll", onSc, {passive: true}); onSc();
-
-/* ---------- rörelse ---------- */
-const G = window.gsap;
-const finalState = () => { $$(".step").forEach(s => s.style.position = "static"); $("#steps").style.display = "grid"; $("#steps").style.gap = "26px"; $("#steps").style.minHeight = "0"; };
-if (!G) { finalState(); }
-else {
-  const plug = [window.ScrollTrigger, window.SplitText].filter(Boolean); gsap.registerPlugin(...plug);
-  const ST = window.ScrollTrigger;
+/* ---------- rörelse: intro, ständig ringrörelse och svar på musen ---------- */
+if (window.gsap) {
+  if (window.SplitText) gsap.registerPlugin(SplitText);
   gsap.defaults({ease: "expo.out", duration: 1.2});
-  let lenis = null;
-  if (!RM && window.Lenis) { lenis = new Lenis({lerp: .1}); lenis.on("scroll", ST.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
-    $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => { const t = $(a.getAttribute("href")); if (t) { e.preventDefault(); lenis.scrollTo(t, {offset: a.getAttribute("href") === "#top" ? -200 : -80, duration: 1.4}); } })); }
-
-  /* ringen snurrar alltid långsamt */
-  gsap.to("#ring", {rotation: 360, svgOrigin: "100 100", duration: 60, ease: "none", repeat: -1});
-
-  /* aktivt avsnitt i menyn */
-  const ind = $(".nav .ind");
-  const setNav = id => { const a = $(`.nav a[data-s="${id}"]`); if (!a) return; $$(".nav a").forEach(x => x.removeAttribute("aria-current")); a.setAttribute("aria-current", "true");
-    gsap.to(ind, {x: a.offsetLeft, width: a.offsetWidth, duration: RM ? 0 : .5, ease: "power3.out"}); };
-
   const mm = gsap.matchMedia();
-  mm.add({full: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 901px)", fine: "(hover: hover) and (pointer: fine)"}, ctx => {
-    const {full, wide, fine} = ctx.conditions;
-    ["top", "verktyg", "andringar"].forEach(id => ST.create({trigger: "#" + id, start: "top 45%", end: "bottom 45%", onToggle: s => s.isActive && setNav(id)}));
-    setNav("top");
-    const segs = $$("#ring circle[data-len]");
+  mm.add({full: "(prefers-reduced-motion: no-preference)", fine: "(hover: hover) and (pointer: fine)"}, ctx => {
+    const {full, fine} = ctx.conditions;
+    if (!full) { gsap.from(".card", {autoAlpha: 0, duration: .5, stagger: .06, ease: "power2.out", clearProps: "all"}); return; }
 
-    if (!full) { /* reducerad rörelse: allt syns, korta toningar */
-      gsap.from([".top", ".hero .wrap > div:first-child", ".stage", ".card"], {autoAlpha: 0, duration: .6, ease: "power2.out", stagger: .08, clearProps: "all"});
-      finalState(); return;
-    }
+    /* intro: loggan ritas, rubriken växer fram, korten kommer in och deras ringar ritas */
+    const tl = gsap.timeline();
+    tl.from("#logo circle", {attr: {"stroke-dasharray": "0 100"}, duration: 1.2, stagger: .1, ease: "power3.inOut"}, 0)
+      .from("#eb", {autoAlpha: 0, x: -16, duration: .8}, .2)
+      .from(".card", {y: 70, autoAlpha: 0, rotationX: -8, stagger: .1, duration: 1.3, clearProps: "opacity,visibility,transform"}, .3)
+      .from(".seg", {attr: {"stroke-dasharray": "0 100"}, duration: 1.3, stagger: .05, ease: "power3.inOut"}, .6)
+      .from(".yr", {autoAlpha: 0, scale: .7, duration: 1, stagger: .1}, 1)
+      .from(".wall", {attr: {"stroke-dasharray": "0 100"}, duration: 1.2, ease: "power2.inOut"}, .7)
+      .from(".bin", {y: -24, autoAlpha: 0, stagger: .06, duration: .8}, 1.1);
+    document.fonts.ready.then(() => { if (window.SplitText) SplitText.create("#h1", {type: "chars", onSplit: s => gsap.from(s.chars, {yPercent: 70, autoAlpha: 0, rotationX: -60, stagger: .03, duration: 1.1, delay: .2})}); });
 
-    /* 1. intro */
-    const intro = gsap.timeline({defaults: {ease: "expo.out"}});
-    intro.from(".top", {yPercent: -100, autoAlpha: 0, duration: 1})
-      .from(segs, {attr: {"stroke-dasharray": "0 100"}, duration: 1.6, stagger: .12, ease: "power3.inOut"}, 0.1)
-      .from(".stage .core", {scale: .6, autoAlpha: 0, duration: 1.3}, .5)
-      .from("#eb", {autoAlpha: 0, x: -20, duration: .9}, .3)
-      .from(["#lead", ".hero .cta"], {autoAlpha: 0, y: 24, stagger: .1, clearProps: "transform"}, .9)
-      .from(".hint", {autoAlpha: 0, duration: .8}, 1.4)
-      .fromTo(".hint i", {scaleY: 0}, {scaleY: 1, duration: 1.2, repeat: -1, ease: "power2.inOut", yoyo: true}, 1.4);
-    document.fonts.ready.then(() => {
-      if (!window.SplitText) return;
-      SplitText.create("#h1", {type: "words,chars", mask: "words", wordsClass: "w", onSplit: self => gsap.from(self.chars, {yPercent: 110, duration: 1.3, stagger: .025, ease: "expo.out", delay: .15})});
-      ST.refresh();
-    });
-    /* räkna upp siffran i ringen */
-    const cn = {v: 0}; intro.to(cn, {v: C.tools.length, duration: 1.4, ease: "power2.out", onUpdate: () => $("#coreN").textContent = Math.round(cn.v)}, .6);
+    /* ringarna och loggan snurrar långsamt hela tiden */
+    gsap.to("#logo", {rotation: 360, svgOrigin: "16 16", duration: 40, ease: "none", repeat: -1});
+    $$(".rg").forEach((g, i) => gsap.to(g, {rotation: i % 2 ? -360 : 360, svgOrigin: "60 60", duration: 50 + i * 12, ease: "none", repeat: -1}));
 
-    /* 2. scroll: ringen vrids och krymper, tre plan i olika takt */
-    gsap.timeline({scrollTrigger: {trigger: ".hero", start: "top top", end: "bottom top", scrub: 1}})
-      .to(".stage .ringw", {rotation: 120, scale: .78, ease: "none"}, 0)
-      .to(".stage .core", {yPercent: 30, ease: "none"}, 0)
-      .to(".hero .wrap > div:first-child", {yPercent: -18, autoAlpha: .2, ease: "none"}, 0);
-
-    /* korten: rubrik, kort i olika takt och munkdiagram som ritas */
-    gsap.from("#verktyg .sh > *", {y: 50, autoAlpha: 0, stagger: .12, scrollTrigger: {trigger: "#verktyg", start: "top 75%"}});
-    $$(".cw").forEach((w, i) => {
-      gsap.from(w, {y: 140, autoAlpha: 0, duration: 1.4, delay: i * .12, immediateRender: false, scrollTrigger: {trigger: "#cards", start: "top 85%"}, clearProps: "opacity,visibility"});
-      if (wide) gsap.fromTo(w.querySelector(".card"), {y: 40 + i * 30}, {y: -20 - i * 30, ease: "none", scrollTrigger: {trigger: "#cards", start: "top bottom", end: "bottom top", scrub: 1}});
-      const ds = w.querySelectorAll(".seg"), bins = w.querySelectorAll(".bin");
-      const tl = gsap.timeline({scrollTrigger: {trigger: w, start: "top 80%"}});
-      if (ds.length) tl.from(ds, {attr: {"stroke-dasharray": "0 100"}, duration: 1.4, stagger: .15, ease: "power3.inOut"}, .3);
-      if (bins.length) tl.from(w.querySelector(".wall"), {attr: {"stroke-dasharray": "0 700"}, duration: 1.4, ease: "power2.inOut"}, .2).from(bins, {y: -30, autoAlpha: 0, stagger: .08, duration: .9}, .6);
-      const cnt = w.querySelector(".cnt");
-      if (cnt) { const o = {v: 0}, v = +cnt.dataset.v; tl.to(o, {v, duration: 1.6, ease: "power2.out", onUpdate: () => cnt.textContent = kr(o.v)}, .3); }
-      /* ringen i kortet snurrar långsamt hela tiden */
-      const dg = w.querySelector(".dg"); if (dg) gsap.to(dg, {rotation: "+=360", svgOrigin: "60 60", duration: 40 + i * 10, ease: "none", repeat: -1});
-    });
-
-    /* 3. interaktion: markör, magnetiska knappar och lutande kort */
-    if (fine) {
-      const cur = $(".cur"); let seen = false;
-      const qx = gsap.quickTo(cur, "x", {duration: .5, ease: "power3"}), qy = gsap.quickTo(cur, "y", {duration: .5, ease: "power3"});
-      addEventListener("pointermove", e => { if (!seen) { seen = true; gsap.set(cur, {x: e.clientX, y: e.clientY}); gsap.to(cur, {autoAlpha: 1, duration: .3}); } qx(e.clientX); qy(e.clientY); }, {passive: true});
-      gsap.to(".cur svg", {rotation: 360, duration: 8, ease: "none", repeat: -1});
-      $$("a,button,[tabindex='0']").forEach(el => { el.addEventListener("mouseenter", () => gsap.to(".cur svg", {scale: 1.8, duration: .25})); el.addEventListener("mouseleave", () => gsap.to(".cur svg", {scale: 1, duration: .25})); });
-      $$(".mag").forEach(b => { const x = gsap.quickTo(b, "x", {duration: .4, ease: "power3"}), y = gsap.quickTo(b, "y", {duration: .4, ease: "power3"});
-        b.addEventListener("mousemove", e => { const r = b.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * .3); y((e.clientY - r.top - r.height / 2) * .4); });
-        b.addEventListener("mouseleave", () => { x(0); y(0); }); });
-      $$(".card").forEach(c => { const vis = c.querySelector(".vis svg");
-        const rx = gsap.quickTo(c, "rotationX", {duration: .6, ease: "power3"}), ry = gsap.quickTo(c, "rotationY", {duration: .6, ease: "power3"});
-        c.addEventListener("mousemove", e => { const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-          ry((px - .5) * 8); rx((.5 - py) * 6); c.style.setProperty("--mx", px * 100 + "%"); c.style.setProperty("--my", py * 100 + "%"); });
-        c.addEventListener("mouseenter", () => gsap.to(vis, {scale: 1.06, duration: .6}));
-        c.addEventListener("mouseleave", () => { rx(0); ry(0); gsap.to(vis, {scale: 1, duration: .8}); }); });
-    }
-
-    /* 4. jämförelsen byggs steg för steg i ett låst avsnitt */
-    const steps = $$(".step"), rows = $$(".row"), progs = $$(".prog b");
-    const oldF = $$(".bar.old .f"), newF = $$(".bar.new .f"), vals = $$(".bar .v"), sb = $$(".sb i");
-    gsap.from("#andringar .eyebrow, #ah", {y: 40, autoAlpha: 0, stagger: .1, scrollTrigger: {trigger: "#andringar", start: "top 75%"}});
-    gsap.from("#panel", {clipPath: "inset(12% 8% 12% 8% round 26px)", autoAlpha: 0, duration: 1.4, scrollTrigger: {trigger: "#andringar", start: "top 70%"}, clearProps: "clipPath"});
-    if (wide) {
-      gsap.set(steps.slice(1), {autoAlpha: 0, y: 30});
-      gsap.set([oldF, newF], {scaleX: 0}); gsap.set(vals, {autoAlpha: 0}); gsap.set(rows, {autoAlpha: .35}); gsap.set(sb, {scaleX: 0}); gsap.set(".sbl span", {autoAlpha: 0});
-      const tot = {v: A}; setTot(A, 2026);
-      const tl = gsap.timeline({defaults: {ease: "power2.inOut", duration: 1}, scrollTrigger: {trigger: "#andringar", start: "top top", end: "+=" + innerHeight * 3.2, pin: true, scrub: 1, anticipatePin: 1}});
-      const swap = (i, at) => { tl.to(steps[i - 1], {autoAlpha: 0, y: -30, duration: .5}, at).to(steps[i], {autoAlpha: 1, y: 0, duration: .6}, at + .3); };
-      tl.to(progs[0], {scaleX: 1, duration: .8}, 0)
-        .to([oldF], {scaleX: 1, stagger: .15}, 0).to(".bar.old .v", {autoAlpha: 1, stagger: .15, duration: .4}, .5);
-      [1, 2, 3].forEach(i => {
-        const at = i * 1.4; swap(i, at);
-        tl.to(rows[i - 1], {autoAlpha: 1, duration: .4}, at).to(newF[i - 1], {scaleX: 1}, at + .3).to(newF[i - 1].nextElementSibling, {autoAlpha: 1, duration: .4}, at + .9)
-          .to(tot, {v: A + X.parts.slice(0, i).reduce((a, p) => a + p.b - p.a, 0), duration: .9, onUpdate: () => setTot(tot.v, 2027)}, at + .3)
-          .to(progs[i], {scaleX: 1, duration: .8}, at);
+    if (!fine) return;
+    /* markör, magnetiska knappar och kort som lutar mot muspekaren */
+    const cur = $(".cur"); let seen = false;
+    const qx = gsap.quickTo(cur, "x", {duration: .5, ease: "power3"}), qy = gsap.quickTo(cur, "y", {duration: .5, ease: "power3"});
+    addEventListener("pointermove", e => { if (!seen) { seen = true; gsap.set(cur, {x: e.clientX, y: e.clientY}); gsap.to(cur, {autoAlpha: 1, duration: .3}); } qx(e.clientX); qy(e.clientY); }, {passive: true});
+    gsap.to(".cur svg", {rotation: 360, duration: 8, ease: "none", repeat: -1});
+    $$(".card").forEach(c => {
+      const vis = c.querySelector(".vis svg"), pill = c.querySelector(".mag");
+      const rx = gsap.quickTo(c, "rotationX", {duration: .6, ease: "power3"}), ry = gsap.quickTo(c, "rotationY", {duration: .6, ease: "power3"});
+      const px = gsap.quickTo(pill, "x", {duration: .4, ease: "power3"}), py = gsap.quickTo(pill, "y", {duration: .4, ease: "power3"});
+      c.addEventListener("mousemove", e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        ry((x - .5) * 7); rx((.5 - y) * 5); c.style.setProperty("--mx", x * 100 + "%"); c.style.setProperty("--my", y * 100 + "%");
       });
-      const end = 4 * 1.4; swap(4, end);
-      tl.to(progs[4], {scaleX: 1, duration: .8}, end).to(sb, {scaleX: 1, stagger: .2}, end + .2).to(".sbl span", {autoAlpha: 1, duration: .4, stagger: .2}, end + .8).to({}, {duration: .6});
-    } else {
-      finalState();
-      gsap.from([oldF, newF].flat(), {scaleX: 0, stagger: .08, scrollTrigger: {trigger: "#rows", start: "top 80%"}});
-      gsap.from(sb, {scaleX: 0, stagger: .2, scrollTrigger: {trigger: ".sb", start: "top 90%"}});
-      $$(".step").forEach(s => gsap.from(s, {y: 40, autoAlpha: 0, scrollTrigger: {trigger: s, start: "top 85%"}}));
-    }
-    return () => { setTot(B, 2027); };
+      pill.addEventListener("mousemove", e => { const p = pill.getBoundingClientRect(); px((e.clientX - p.left - p.width / 2) * .3); py((e.clientY - p.top - p.height / 2) * .35); });
+      pill.addEventListener("mouseleave", () => { px(0); py(0); });
+      c.addEventListener("mouseenter", () => { gsap.to(vis, {scale: 1.07, duration: .6}); gsap.to(".cur svg", {scale: 1.8, duration: .25}); });
+      c.addEventListener("mouseleave", () => { rx(0); ry(0); px(0); py(0); gsap.to(vis, {scale: 1, duration: .8}); gsap.to(".cur svg", {scale: 1, duration: .25}); });
+    });
   });
-  addEventListener("load", () => ST.refresh());
 }
 </script>
 </body></html>
