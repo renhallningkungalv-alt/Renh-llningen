@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
 <style>
 /* BRIEF   samma som kalkylatorerna: varm, exakt och stillsamt påkostad offentlig service
-   MOTIV   logotypens fyrfärgade ring: logga, ringar på korten och markören
+   MOTIV   logotypens fyrfärgade ring: logga, ringar, kant, spår och övergång
    SIDAN   bara valet av verktyg, direkt i första vyn. Inga effekter som kräver att man skrollar */
 :root{color-scheme:light;
   --bg:#f5f8f4;--ink:#12332f;--mute:#4b6763;--line:rgba(18,51,47,.12);--panel:rgba(255,255,255,.82);--solid:#fbfcfa;
@@ -17,46 +17,62 @@
   --disp:Fraunces,Georgia,serif;--text:Figtree,system-ui,sans-serif;--r:26px}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
-body{margin:0;color:var(--ink);font:17px/1.6 var(--text);min-height:100svh;display:flex;flex-direction:column}
+body{margin:0;color:var(--ink);font:17px/1.6 var(--text);min-height:100svh;display:flex;flex-direction:column;overflow-x:clip}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:-2;display:block;background:radial-gradient(60% 50% at 20% 10%,#dcefe7,transparent),radial-gradient(50% 50% at 85% 20%,#fff1c7,transparent),radial-gradient(60% 60% at 70% 90%,#dcebf8,transparent),var(--bg)}
 .grain{position:fixed;inset:-50%;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr 1.2s steps(6) infinite}
 @keyframes gr{0%,100%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-5%)}75%{transform:translate(-6%,-2%)}}
 h1,h2{font-family:var(--disp);font-weight:600;letter-spacing:-.02em;margin:0;font-optical-sizing:auto}
 .wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 max(4vw,20px)}
 :focus-visible{outline:3px solid var(--sun);outline-offset:4px;border-radius:12px}
+@media (prefers-reduced-motion:reduce){.grain{animation:none}.card::before,.card::after{transition:none;animation:none}}
+</style></head>
+<body class="fx-kant fx-door">
+<canvas id="sky" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>
+<canvas id="trail" aria-hidden="true"></canvas>
 
+<style>
 header{padding:clamp(22px,4vh,44px) 0 clamp(18px,3.5vh,36px)}
 header .wrap{display:flex;align-items:center;gap:18px}
-.logo{width:54px;height:54px;flex:none}
+.logo{width:54px;height:54px;flex:none;overflow:visible;cursor:pointer;border-radius:50%}
 h1{font-size:clamp(30px,3.6vw,52px);line-height:1}
 h1 small{display:block;font-family:var(--text);font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin-bottom:8px}
+#trail{position:fixed;inset:0;width:100%;height:100%;z-index:85;pointer-events:none}
+.cur{position:fixed;left:0;top:0;z-index:90;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;opacity:0}
+.cur svg{width:100%;height:100%}
+@media (hover:none),(pointer:coarse){.cur{display:none}}
+</style>
+<div class="cur" aria-hidden="true"><svg viewBox="0 0 32 32"><g fill="none" stroke-width="4"><circle cx="16" cy="16" r="11" stroke="#1e9e8c" stroke-dasharray="30 69" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f2603f" stroke-dasharray="28 72" stroke-dashoffset="-32" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#3d9be9" stroke-dasharray="20 80" stroke-dashoffset="-62" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f5b82e" stroke-dasharray="14 86" stroke-dashoffset="-84" pathLength="100"/></g></svg></div>
+<header><div class="wrap">
+  <svg class="logo" id="logobtn" viewBox="0 0 32 32" role="button" tabindex="0" aria-label="Loggan"><g id="logo" fill="none" stroke-width="5"><circle cx="16" cy="16" r="11" stroke="#1e9e8c" stroke-dasharray="30 70" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f2603f" stroke-dasharray="28 72" stroke-dashoffset="-32" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#3d9be9" stroke-dasharray="20 80" stroke-dashoffset="-62" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f5b82e" stroke-dasharray="14 86" stroke-dashoffset="-84" pathLength="100"/></g></svg>
+  <h1><small id="eb"></small><span id="h1"></span></h1>
+</div></header>
 
+<style>
 main{flex:1;display:flex;padding-bottom:clamp(20px,4vh,48px)}
 .cards{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);perspective:1200px}
 .card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:min(560px,calc(100svh - 230px));padding:clamp(22px,2.4vw,32px);border-radius:var(--r);background:var(--panel);border:1px solid var(--line);color:inherit;text-decoration:none;box-shadow:var(--sh);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transform-style:preserve-3d;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--c) 22%,transparent),transparent 60%);opacity:0;transition:opacity .3s}
 .card:hover::before,.card:focus-visible::before{opacity:1}
+/* NY: färgad kant i loggans fyra färger som löper runt kortet */
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2.5px;pointer-events:none;background:conic-gradient(from var(--a),#1e9e8c,#3d9be9,#f5b82e,#f2603f,#1e9e8c);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;transition:opacity .45s;animation:spin 3.5s linear infinite}
+@keyframes spin{to{--a:360deg}}
+body.fx-kant .card:hover::after,body.fx-kant .card:focus-visible::after{opacity:1}
 .tag{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:color-mix(in srgb,var(--c) 14%,#fff)}
 .tag i{width:9px;height:9px;border-radius:50%;background:var(--c)}
 .vis{flex:1;width:100%;min-height:180px;display:grid;place-items:center;position:relative}
 .vis svg{width:min(240px,80%);height:auto;overflow:visible}
-.vis .yr{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--disp);font-weight:600;font-size:clamp(40px,4vw,58px);letter-spacing:-.03em;pointer-events:none}
+.vis .yr{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--disp);font-weight:600;font-size:clamp(40px,4vw,58px);letter-spacing:-.03em;pointer-events:none;font-variant-numeric:tabular-nums}
+.leaf{display:none}body.fx-door .leaf{display:inline}
 .card h2{font-size:clamp(26px,2.4vw,34px);line-height:1.08}
 .pill{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:15.5px}
 .pill svg{width:16px;height:16px}
-
 footer{padding:0 0 24px;color:var(--mute);font-size:13.5px}
-
-.cur{position:fixed;left:0;top:0;z-index:90;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;opacity:0}
-.cur svg{width:100%;height:100%}
-@media (hover:none),(pointer:coarse){.cur{display:none}}
-
 @media (max-width:900px){
-  .cards{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr;gap:12px}
   header{padding:18px 0 16px}
   .logo{width:44px;height:44px}
   h1 small{font-size:12px;margin-bottom:6px}
-  .cards{gap:12px}
   .card{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 96px;grid-template-areas:"tag vis" "h vis" "go vis";align-items:center;gap:8px 14px;padding:18px 18px 18px 20px}
   .tag{grid-area:tag;justify-self:start;font-size:11.5px;padding:5px 10px;white-space:nowrap}.card h2{grid-area:h;font-size:23px}.go{grid-area:go;padding-top:4px}
   .vis{grid-area:vis;width:96px;min-height:96px}
@@ -64,25 +80,23 @@ footer{padding:0 0 24px;color:var(--mute);font-size:13.5px}
   .vis .yr{font-size:21px}
   .pill{padding:10px 18px;font-size:15px}
 }
-@media (prefers-reduced-motion:reduce){.grain{animation:none}.card::before{transition:none}}
-</style></head>
-<body>
-<canvas id="sky" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>
-<div class="cur" aria-hidden="true"><svg viewBox="0 0 32 32"><g fill="none" stroke-width="4"><circle cx="16" cy="16" r="11" stroke="#1e9e8c" stroke-dasharray="30 69" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f2603f" stroke-dasharray="28 72" stroke-dashoffset="-32" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#3d9be9" stroke-dasharray="20 80" stroke-dashoffset="-62" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f5b82e" stroke-dasharray="14 86" stroke-dashoffset="-84" pathLength="100"/></g></svg></div>
-
-<header><div class="wrap">
-  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><g id="logo" fill="none" stroke-width="5"><circle cx="16" cy="16" r="11" stroke="#1e9e8c" stroke-dasharray="30 70" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f2603f" stroke-dasharray="28 72" stroke-dashoffset="-32" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#3d9be9" stroke-dasharray="20 80" stroke-dashoffset="-62" pathLength="100"/><circle cx="16" cy="16" r="11" stroke="#f5b82e" stroke-dasharray="14 86" stroke-dashoffset="-84" pathLength="100"/></g></svg>
-  <h1><small id="eb"></small><span id="h1"></span></h1>
-</div></header>
-
+</style>
 <main><div class="wrap" style="display:flex"><nav class="cards" id="cards" aria-label="Verktyg"></nav></div></main>
 <footer><div class="wrap" id="foot"></div></footer>
-
 <noscript><div class="wrap"><a href="avfallskalkylator-2027/">Avfallskalkylator 2027</a> · <a href="avfallskalkylator-2026/">Avfallskalkylator 2026</a> · <a href="avfallsutrymme/">Dimensionering av avfallsutrymme</a></div></noscript>
+
+<style>
+/* NY: övergång vid klick, kortets färg växer ut från klickpunkten */
+#wipe{position:fixed;inset:0;z-index:80;pointer-events:none;clip-path:circle(0px at 50% 50%);display:grid;place-items:center;color:#fff;text-align:center;padding:24px}
+#wipe p{margin:0;font-family:var(--disp);font-weight:600;font-size:clamp(30px,5vw,60px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+</style>
+<div id="wipe" aria-hidden="true"><p></p></div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
 <script>
+{
 /* ================= INNEHÅLL: ändra texterna här ================= */
 const CONTENT = {
   eyebrow: "Renhållningen · Kungälvs kommun",
@@ -94,17 +108,18 @@ const CONTENT = {
   ],
   foot: "Internt verktyg för renhållningsenheten"
 };
-/* ================================================================ */
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
 const C = CONTENT, COL = ["#1e9e8c", "#f2603f", "#3d9be9", "#f5b82e"], SEG = [[30, 0], [28, 32], [20, 62], [14, 84]];
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FX = {tint: true, kant: true, explode: true, door: true, wipe: true, trail: true, logo: true};
+
 
 $("#eb").textContent = C.eyebrow; $("#h1").textContent = C.title; $("#foot").textContent = C.foot;
-/* kalkylatorkort: logotypens ring med årtalet i mitten. Avfallsutrymme: abstrakt planskiss */
-const ring = t => `<svg viewBox="0 0 120 120"><g class="rg" fill="none" stroke-width="15">${SEG.map(([l, o], i) => `<circle class="seg" cx="60" cy="60" r="46" pathLength="100" stroke="${COL[i]}" stroke-dasharray="${l} ${100 - l}" stroke-dashoffset="${-o}"/>`).join("")}</g></svg><span class="yr">${esc(t.ring)}</span>`;
-const plan = () => '<svg viewBox="0 0 200 150"><rect class="wall" x="10" y="10" width="180" height="130" rx="6" fill="none" stroke="#12332f" stroke-width="2.5" pathLength="100"/><path d="M80 140h40" stroke="#fbfcfa" stroke-width="5"/><path d="M80 140a40 40 0 0 1 40-40" fill="none" stroke="#4b6763" stroke-width="1.2" stroke-dasharray="3 3"/>'
+const ring = t => `<svg viewBox="0 0 120 120"><g class="rg" fill="none" stroke-width="15">${SEG.map(([l, o], i) => `<circle class="seg" cx="60" cy="60" r="46" pathLength="100" stroke="${COL[i]}" stroke-dasharray="${l} ${100 - l}" stroke-dashoffset="${-o}" data-m="${o + l / 2}"/>`).join("")}</g></svg><span class="yr" data-y="${esc(t.ring)}">${esc(t.ring)}</span>`;
+const plan = () => '<svg viewBox="0 0 200 150"><rect class="wall" x="10" y="10" width="180" height="130" rx="6" fill="none" stroke="#12332f" stroke-width="2.5" pathLength="100"/><path d="M80 140h40" stroke="#fbfcfa" stroke-width="5"/><path class="arc" d="M80 140a40 40 0 0 1 40-40" fill="none" stroke="#4b6763" stroke-width="1.2" stroke-dasharray="3 3"/><path class="leaf" d="M120 140V100" stroke="#12332f" stroke-width="3" stroke-linecap="round"/>'
   + [["#1e9e8c", 22], ["#1e9e8c", 50], ["#f2603f", 78], ["#3d9be9", 106], ["#f5b82e", 134], ["#f2603f", 162]].map(([c, x]) => `<rect class="bin" x="${x - 12}" y="20" width="24" height="30" rx="4" fill="${c}"/>`).join("") + '</svg>';
 $("#cards").innerHTML = C.tools.map(t => `<a class="card" href="${t.href}" style="--c:${t.c}">
   <span class="tag"><i></i>${esc(t.tag)}</span>
@@ -112,12 +127,13 @@ $("#cards").innerHTML = C.tools.map(t => `<a class="card" href="${t.href}" style
   <h2>${esc(t.title)}</h2>
   <span class="go"><span class="pill mag">${esc(t.cta)}${ARROW}</span></span></a>`).join("");
 
-/* ---------- bakgrund: pastellvatten som aldrig står still ---------- */
-const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* ---------- bakgrund: pastellvatten, NY: tonas mot kortets färg ---------- */
+const tint = {r: 1, g: 1, b: 1, tr: 1, tg: 1, tb: 1, a: 0, ta: 0};
+const setTint = (hex, on) => { if (hex) { const n = parseInt(hex.slice(1), 16), mx = v => (v / 255) * .55 + .45; tint.tr = mx(n >> 16); tint.tg = mx(n >> 8 & 255); tint.tb = mx(n & 255); } tint.ta = on && FX.tint ? 1 : 0; };
 (() => {
   const cv = $("#sky"), gl = cv.getContext("webgl", {antialias: false}); if (!gl) return;
   const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-  const fs = `precision mediump float;uniform vec2 R;uniform float T;uniform vec2 M;
+  const fs = `precision mediump float;uniform vec2 R;uniform float T;uniform vec2 M;uniform vec3 U;uniform float A;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.02;a*=.5;}return v;}
@@ -126,34 +142,74 @@ const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
     float f=fb(p+2.2*w);
     vec3 base=vec3(.961,.973,.957),mint=vec3(.84,.94,.9),sky=vec3(.86,.92,.97),sun=vec3(1.,.95,.8),blush=vec3(.99,.9,.86);
     vec3 c=mix(base,mint,smoothstep(.25,.8,f));c=mix(c,sky,smoothstep(.35,.9,w.y)*.8);c=mix(c,sun,smoothstep(.55,.95,q.x)*.55);c=mix(c,blush,smoothstep(.6,1.,w.x)*.35);
-    c=mix(c,base,smoothstep(.2,1.,uv.y)*.25);gl_FragColor=vec4(c,1.);}`;
+    c=mix(c,base,smoothstep(.2,1.,uv.y)*.25);c=mix(c,U,A*(.3+.45*smoothstep(.2,.9,f)));gl_FragColor=vec4(c,1.);}`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return; gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uM = gl.getUniformLocation(pr, "M");
+  const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uM = gl.getUniformLocation(pr, "M"), uU = gl.getUniformLocation(pr, "U"), uA = gl.getUniformLocation(pr, "A");
   const dpr = Math.min(devicePixelRatio || 1, innerWidth < 760 ? .6 : .9);
   const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uR, cv.width, cv.height); };
   size(); addEventListener("resize", size);
-  let mx = 0, my = 0, tx = 0, ty = 0, run = true, t0 = performance.now();
+  let mx = 0, my = 0, tx = 0, ty = 0, run = true; const t0 = performance.now();
   addEventListener("pointermove", e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, {passive: true});
-  const draw = t => { mx += (tx - mx) * .03; my += (ty - my) * .03; gl.uniform1f(uT, t); gl.uniform2f(uM, mx, -my); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const draw = t => { mx += (tx - mx) * .03; my += (ty - my) * .03;
+    for (const k of ["r", "g", "b"]) tint[k] += (tint["t" + k] - tint[k]) * .06; tint.a += (tint.ta - tint.a) * .04;
+    gl.uniform1f(uT, t); gl.uniform2f(uM, mx, -my); gl.uniform3f(uU, tint.r, tint.g, tint.b); gl.uniform1f(uA, tint.a); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const loop = now => { if (!run) return; draw((now - t0) / 1000 + 20); requestAnimationFrame(loop); };
   document.addEventListener("visibilitychange", () => { run = !document.hidden; if (run && !RM) requestAnimationFrame(loop); });
   if (RM) draw(32); else requestAnimationFrame(loop);
 })();
 
+/* ---------- NY: sorteringsspår efter muspekaren ---------- */
+(() => {
+  const tc = $("#trail"), x = tc.getContext("2d"); let P = [], raf = 0, lx = -99, ly = -99;
+  const fit = () => { const d = devicePixelRatio || 1; tc.width = innerWidth * d; tc.height = innerHeight * d; x.setTransform(d, 0, 0, d, 0, 0); };
+  fit(); addEventListener("resize", fit);
+  const step = () => { x.clearRect(0, 0, innerWidth, innerHeight); P = P.filter(p => (p.l -= .02) > 0);
+    for (const p of P) { p.vy += .13; p.x += p.vx; p.y += p.vy; x.globalAlpha = p.l; x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, p.r * p.l + .6, 0, 7); x.fill(); }
+    raf = P.length ? requestAnimationFrame(step) : 0; };
+  addEventListener("pointermove", e => { if (!FX.trail || RM || e.pointerType !== "mouse") return;
+    if (Math.hypot(e.clientX - lx, e.clientY - ly) < 12) return; lx = e.clientX; ly = e.clientY;
+    if (P.length < 140) P.push({x: lx, y: ly, vx: (Math.random() - .5) * 1.8, vy: -Math.random() * 1.6, r: 2.5 + Math.random() * 2.6, c: COL[Math.random() * 4 | 0], l: 1});
+    if (!raf) raf = requestAnimationFrame(step); }, {passive: true});
+})();
+
+/* ---------- övergång vid klick: kortets färg växer ut från klickpunkten, sedan öppnas verktyget ---------- */
+const wipe = $("#wipe");
+$$(".card").forEach((c, i) => c.addEventListener("click", e => { const t = C.tools[i];
+  if (!FX.wipe || RM || !window.gsap || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  const r = c.getBoundingClientRect(), px = e.detail ? e.clientX : r.left + r.width / 2, py = e.detail ? e.clientY : r.top + r.height / 2;
+  const R = Math.hypot(Math.max(px, innerWidth - px), Math.max(py, innerHeight - py)) + 20, at = `at ${px}px ${py}px`;
+  wipe.style.background = t.c; wipe.querySelector("p").textContent = t.title;
+  gsap.timeline({onComplete: () => location.href = t.href}).fromTo(wipe, {clipPath: `circle(0px ${at})`}, {clipPath: `circle(${R}px ${at})`, duration: .7, ease: "power3.inOut"})
+    .from("#wipe p", {y: 30, autoAlpha: 0, duration: .5, ease: "expo.out"}, .4);
+}));
+/* tillbaka med webbläsarens bakåtknapp: ta bort övergången */
+addEventListener("pageshow", e => { if (e.persisted) wipe.style.clipPath = "circle(0px at 50% 50%)"; });
+
+/* ---------- NY: gömd effekt i loggan ---------- */
+const burst = () => { if (!FX.logo || RM || !window.gsap) return;
+  const cs = $$("#logo circle"), mids = [15, 46, 72, 91];
+  cs.forEach((el, i) => { const a = mids[i] / 100 * Math.PI * 2, d = 6 + Math.random() * 3;
+    gsap.timeline().to(el, {x: Math.cos(a) * d, y: Math.sin(a) * d, rotation: (Math.random() - .5) * 90, svgOrigin: "16 16", duration: .35, ease: "power3.out"})
+      .to(el, {x: 0, y: 0, rotation: 0, duration: 1.2, ease: "elastic.out(1,.32)"}); });
+  gsap.fromTo("#logobtn", {scale: .85}, {scale: 1, duration: .9, ease: "elastic.out(1,.4)"}); };
+$("#logobtn").addEventListener("click", burst);
+$("#logobtn").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); burst(); } });
+
 /* ---------- rörelse: intro, ständig ringrörelse och svar på musen ---------- */
 if (window.gsap) {
   if (window.SplitText) gsap.registerPlugin(SplitText);
   gsap.defaults({ease: "expo.out", duration: 1.2});
+  gsap.set(".leaf", {rotation: -90, svgOrigin: "120 140"});
   const mm = gsap.matchMedia();
   mm.add({full: "(prefers-reduced-motion: no-preference)", fine: "(hover: hover) and (pointer: fine)"}, ctx => {
     const {full, fine} = ctx.conditions;
     if (!full) { gsap.from(".card", {autoAlpha: 0, duration: .5, stagger: .06, ease: "power2.out", clearProps: "all"}); return; }
 
-    /* intro: loggan ritas, rubriken växer fram, korten kommer in och deras ringar ritas */
     const tl = gsap.timeline();
     tl.from("#logo circle", {attr: {"stroke-dasharray": "0 100"}, duration: 1.2, stagger: .1, ease: "power3.inOut"}, 0)
       .from("#eb", {autoAlpha: 0, x: -16, duration: .8}, .2)
@@ -164,18 +220,16 @@ if (window.gsap) {
       .from(".bin", {y: -24, autoAlpha: 0, stagger: .06, duration: .8}, 1.1);
     document.fonts.ready.then(() => { if (window.SplitText) SplitText.create("#h1", {type: "chars", onSplit: s => gsap.from(s.chars, {yPercent: 70, autoAlpha: 0, rotationX: -60, stagger: .03, duration: 1.1, delay: .2})}); });
 
-    /* ringarna och loggan snurrar långsamt hela tiden */
     gsap.to("#logo", {rotation: 360, svgOrigin: "16 16", duration: 40, ease: "none", repeat: -1});
     $$(".rg").forEach((g, i) => gsap.to(g, {rotation: i % 2 ? -360 : 360, svgOrigin: "60 60", duration: 50 + i * 12, ease: "none", repeat: -1}));
 
     if (!fine) return;
-    /* markör, magnetiska knappar och kort som lutar mot muspekaren */
     const cur = $(".cur"); let seen = false;
     const qx = gsap.quickTo(cur, "x", {duration: .5, ease: "power3"}), qy = gsap.quickTo(cur, "y", {duration: .5, ease: "power3"});
     addEventListener("pointermove", e => { if (!seen) { seen = true; gsap.set(cur, {x: e.clientX, y: e.clientY}); gsap.to(cur, {autoAlpha: 1, duration: .3}); } qx(e.clientX); qy(e.clientY); }, {passive: true});
     gsap.to(".cur svg", {rotation: 360, duration: 8, ease: "none", repeat: -1});
-    $$(".card").forEach(c => {
-      const vis = c.querySelector(".vis svg"), pill = c.querySelector(".mag");
+    $$(".card").forEach((c, ci) => {
+      const vis = c.querySelector(".vis svg"), pill = c.querySelector(".mag"), segs = [...c.querySelectorAll(".seg")], yr = c.querySelector(".yr");
       const rx = gsap.quickTo(c, "rotationX", {duration: .6, ease: "power3"}), ry = gsap.quickTo(c, "rotationY", {duration: .6, ease: "power3"});
       const px = gsap.quickTo(pill, "x", {duration: .4, ease: "power3"}), py = gsap.quickTo(pill, "y", {duration: .4, ease: "power3"});
       c.addEventListener("mousemove", e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -183,10 +237,26 @@ if (window.gsap) {
       });
       pill.addEventListener("mousemove", e => { const p = pill.getBoundingClientRect(); px((e.clientX - p.left - p.width / 2) * .3); py((e.clientY - p.top - p.height / 2) * .35); });
       pill.addEventListener("mouseleave", () => { px(0); py(0); });
-      c.addEventListener("mouseenter", () => { gsap.to(vis, {scale: 1.07, duration: .6}); gsap.to(".cur svg", {scale: 1.8, duration: .25}); });
-      c.addEventListener("mouseleave", () => { rx(0); ry(0); px(0); py(0); gsap.to(vis, {scale: 1, duration: .8}); gsap.to(".cur svg", {scale: 1, duration: .25}); });
+      c.addEventListener("mouseenter", () => {
+        gsap.to(vis, {scale: 1.07, duration: .6}); gsap.to(".cur svg", {scale: 1.8, duration: .25});
+        setTint(C.tools[ci].c, true);
+        if (FX.explode && segs.length) {
+          segs.forEach(s => { const a = s.dataset.m / 100 * Math.PI * 2; gsap.to(s, {x: Math.cos(a) * 10, y: Math.sin(a) * 10, duration: .7, ease: "back.out(2.6)", overwrite: "auto"}); });
+          const y = +yr.dataset.y, o = {v: y - 27}; gsap.to(o, {v: y, duration: 1, ease: "power3.out", overwrite: true, onUpdate: () => yr.textContent = Math.round(o.v), onComplete: () => yr.textContent = y});
+        }
+        if (FX.door && C.tools[ci].plan) {
+          gsap.to(c.querySelector(".leaf"), {rotation: 0, svgOrigin: "120 140", duration: .8, ease: "back.out(1.8)", overwrite: "auto"});
+          gsap.to(c.querySelectorAll(".bin"), {keyframes: {y: [0, -11, 0], ease: "sine.inOut"}, duration: .5, stagger: .07, overwrite: "auto"});
+        }
+      });
+      c.addEventListener("mouseleave", () => { rx(0); ry(0); px(0); py(0); gsap.to(vis, {scale: 1, duration: .8}); gsap.to(".cur svg", {scale: 1, duration: .25});
+        setTint(null, false);
+        segs.forEach(s => gsap.to(s, {x: 0, y: 0, duration: .9, ease: "elastic.out(1,.45)", overwrite: "auto"}));
+        if (C.tools[ci].plan) gsap.to(c.querySelector(".leaf"), {rotation: -90, svgOrigin: "120 140", duration: .7, ease: "power3.inOut", overwrite: "auto"});
+      });
     });
   });
+}
 }
 </script>
 </body></html>

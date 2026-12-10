@@ -33,7 +33,7 @@ button.ghost{background:transparent;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="fx-hover fx-grid">
 
 <!-- Förenklade, egenritade versioner av de nordiska sorteringssymbolerna: vit ikon på kategorifärg -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -178,6 +178,33 @@ details p{max-width:75ch}
   <div class="btnrow"><button id="copy" type="button">Kopiera sammanställning</button><button class="ghost" id="reset" type="button">Börja om</button><span class="small mut" id="copyMsg" aria-live="polite" style="align-self:center"></span></div>
 </section>
 
+<style>
+/* ===== EFFEKTER: ritningen ritas upp, kärlen visar sina mått, ritpapper och mätkors, ändringar lyser upp, kopieringen bekräftas ===== */
+#plan .b{transition:opacity .2s,filter .2s}
+#plan.anim .wl{animation:fxin .5s ease-out both}
+#plan.anim .grid{animation:fxin .6s ease-out .3s both}
+#plan.anim .b{animation:fxdrop .55s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.25s + var(--i)*var(--st,25ms))}
+#plan.anim .dim,#plan.anim .dimt{animation:fxin .6s ease-out .9s both}
+#plan.anim .leaf{animation:fxdoor .9s cubic-bezier(.3,1.4,.5,1) 1s both}
+#plan.anim .arc{animation:fxin .4s ease-out 1.4s both}
+@keyframes fxin{from{opacity:0}}
+@keyframes fxdrop{from{opacity:0;transform:translateY(var(--dy))}}
+@keyframes fxdoor{from{transform:rotate(90deg)}}
+#plan.hk .b{opacity:.2}#plan.hk .b.on{opacity:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.legend span{transition:opacity .2s}.legend.hk span:not(.on){opacity:.35}
+#tab tbody tr.on td{background:color-mix(in srgb,var(--acc) 9%,var(--panel))}
+.tip{position:absolute;left:0;top:0;z-index:3;transform:translate(-50%,calc(-100% - 8px));background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;padding:6px 10px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.tip.below{transform:translate(-50%,8px)}.tip.on{opacity:1}
+body.fx-grid .fig{background-image:linear-gradient(color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px);background-size:20px 20px;background-position:-1px -1px}
+body.fx-hover #plan .b{cursor:pointer}body.fx-grid #plan{cursor:crosshair}
+.hl{animation:fxhl 1.4s ease-out}@keyframes fxhl{from{background:color-mix(in srgb,var(--acc) 32%,transparent)}}
+.res div.hl{animation:none}.res div.hl b{animation:fxhlt 1.4s ease-out}@keyframes fxhlt{from{color:var(--acc)}}
+#copy{display:inline-flex;align-items:center;gap:8px;transition:background .3s,border-color .3s}
+#copy.ok{background:#1f7a4d;border-color:#1f7a4d;color:#fff;animation:fxpop .35s ease-out}
+#copy svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:fxchk .35s .1s ease-out forwards}
+@keyframes fxchk{to{stroke-dashoffset:0}}@keyframes fxpop{50%{transform:scale(1.06)}}
+</style>
+
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -260,7 +287,7 @@ function calc(){
   }
   S.cust.forEach((u,i)=>{const sl=slot(u.s);const n=Math.max(0,Math.round(+u.n||0));
     rows.push({f:{k:'c'+i,ic:'cust',n:u.name||'Valfri fraktion',a:(u.name||'Valfri').slice(0,6),c:CUSTC[i%4]},custom:i,r:u,active:!!sl&&n>0,n:sl?n:0,sl,len:sl?n*sl.w/1000:0,fee:0,p:null,per:0})});
-  const bins=[];rows.forEach(r=>{if(r.sl&&r.active)for(let j=0;j<r.n;j++)bins.push({...r.sl,c:r.f.c,a:r.f.a,ic:r.f.ic||r.f.k,s:r.r.s,k:r.f.k})});
+  const bins=[];rows.forEach(r=>{if(r.sl&&r.active)for(let j=0;j<r.n;j++)bins.push({...r.sl,c:r.f.c,a:r.f.a,n:r.f.n,ic:r.f.ic||r.f.k,s:r.r.s,k:r.f.k})});
   const tot=bins.reduce((a,b)=>a+b.w,0);let best=0,bd=1e18,acc=0;
   for(let i=0;i<=bins.length;i++){const m=Math.max(acc,tot-acc);if(m<bd){bd=m;best=i}if(i<bins.length)acc+=bins[i].w}
   const A=bins.slice(0,best),B=bins.slice(best);
@@ -318,8 +345,13 @@ function renderCost(R){
   $('kost').tBodies[0].innerHTML=rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${kr(b)}</td></tr>`).join('')+`<tr class="tot"><td>Summa per år</td><td>${kr(R.sum)}</td></tr>`+(lgh&&S.antal>0?`<tr><td class="mut">Per lägenhet och år</td><td class="mut">${kr(R.sum/S.antal)}</td></tr>`:'');
 }
 function renderRes(R){
-  $('res').innerHTML=`<div class="big"><b>${fmt(R.L*R.W/1e6,1)} m²</b><span>Yta, innermått</span></div><div><b>${fmt(R.L/1000)} m</b><span>Längd</span></div><div><b>${fmt(R.W/1000)} m</b><span>Bredd</span></div><div><b>${R.nBins}</b><span>Kärl totalt</span></div><div><b>${Math.round(R.sum/1000).toLocaleString('sv-SE')} tkr</b><span>Årskostnad enligt taxa</span></div>`;
-  $('legend').innerHTML=R.rows.filter(r=>r.active&&r.n>0).map(r=>`<span>${sym(r.f.ic||r.f.k,r.f.c)}${esc(r.f.n)}: ${r.n} × ${esc(sizeLbl(r.r.s))}</span>`).join('');
+  const T=[['a',R.L*R.W/1e6,v=>fmt(v,1)+' m²','Yta, innermått',1],['l',R.L/1000,v=>fmt(v)+' m','Längd'],['w',R.W/1000,v=>fmt(v)+' m','Bredd'],['n',R.nBins,v=>String(Math.round(v)),'Kärl totalt'],['k',Math.round(R.sum/1000),v=>Math.round(v).toLocaleString('sv-SE')+' tkr','Årskostnad enligt taxa']];
+  const from={...DV},tok=++rTok,t0=performance.now(),anim=FX.count&&!RM;
+  $('res').innerHTML=T.map(([k,v,f,l,big])=>`<div class="${big?'big':''}${FX.flash&&RV[k]!==undefined&&Math.abs(RV[k]-v)>1e-9?' hl':''}" data-r="${k}"><b>${f(anim&&from[k]!==undefined?from[k]:v)}</b><span>${l}</span></div>`).join('');
+  T.forEach(([k,v])=>{RV[k]=v;if(!anim)DV[k]=v});
+  if(anim){const st=n=>{if(tok!==rTok)return;const p=Math.min(1,(n-t0)/600),e=1-Math.pow(1-p,3);
+    T.forEach(([k,v,f])=>{const a=from[k]===undefined?v:from[k];DV[k]=a+(v-a)*e;const el=$('res').querySelector(`[data-r="${k}"] b`);if(el)el.textContent=f(DV[k])});if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+  $('legend').innerHTML=R.rows.filter(r=>r.active&&r.n>0).map(r=>`<span data-k="${r.f.k}">${sym(r.f.ic||r.f.k,r.f.c)}${esc(r.f.n)}: ${r.n} × ${esc(sizeLbl(r.r.s))}</span>`).join('');
   const w=[],m=k=>R.rows.find(r=>r.f.k===k);
   if(R.L>20000)w.push('Avfallsutrymmet blir över 20 meter långt, vilket kan vara orimligt stort. Överväg flera avfallsutrymmen eller tätare tömning.');
   if(['met','glo','glf'].some(k=>!m(k).active||m(k).n===0))w.push('Metall eller glas saknar kärl. Överväg insamlingslösningar för samtliga fraktioner.');
@@ -333,48 +365,52 @@ function renderRes(R){
 let R;const plan=$('plan');
 function draw(){
   if(!R)return;
+  const A=animNext&&FX.anim;animNext=false;GEO=null;
   const Wp=plan.clientWidth,Hp=plan.clientHeight;
   if(!R.nBins){plan.innerHTML=`<text x="${Wp/2}" y="${Hp/2}" text-anchor="middle" fill="var(--mut)" font-size="15">Skissen visas när minst ett kärl är valt</text>`;return}
   const narrow=Wp<520,mL=narrow?30:56,mR=narrow?44:70,mT=22,mB=50;
   const sc=Math.min((Wp-mL-mR)/R.L,(Hp-mT-mB)/R.W);
   const rw=R.L*sc,rh=R.W*sc,x0=mL+((Wp-mL-mR)-rw)/2,y0=mT+((Hp-mT-mB)-rh)/2,wall=Math.max(4,Math.min(10,150*sc));
   let s=`<defs><pattern id="glfp" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="7" fill="#0b5e4b" fill-opacity=".45"/></pattern><pattern id="hat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--line)" stroke-width="3"/></pattern></defs>`;
-  s+=`<rect x="${x0-wall}" y="${y0-wall}" width="${rw+2*wall}" height="${rh+2*wall}" fill="var(--ink)"/><rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" fill="var(--panel)"/>`;
+  s+=`<g class="wl"><rect x="${x0-wall}" y="${y0-wall}" width="${rw+2*wall}" height="${rh+2*wall}" fill="var(--ink)"/><rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" fill="var(--panel)"/></g>`;
+  if(FX.grid){let gl='';for(let m=1000;m<R.L-1;m+=1000)gl+=`<line x1="${x0+m*sc}" y1="${y0}" x2="${x0+m*sc}" y2="${y0+rh}"/>`;for(let m=1000;m<R.W-1;m+=1000)gl+=`<line x1="${x0}" y1="${y0+m*sc}" x2="${x0+rw}" y2="${y0+m*sc}"/>`;s+=`<g class="grid" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4">${gl}</g>`}
   if(R.ex>0)s+=`<rect x="${x0+rw-R.ex*sc}" y="${y0}" width="${R.ex*sc}" height="${rh}" fill="url(#hat)"/>${R.ex*sc>60?`<text x="${x0+rw-R.ex*sc/2}" y="${y0+rh/2+4}" text-anchor="middle" font-size="12" fill="var(--mut)">Extra yta</text>`:''}`;
-  const bin=(b,x,top)=>{const bw=(b.w-GAP)*sc,bd=b.d*sc,y=top?y0:y0+rh-bd,cx=x+GAP/2*sc,lid=Math.max(2,bd*.12);
-    let t=`<rect x="${cx}" y="${y}" width="${bw}" height="${bd}" rx="${Math.min(6,bw/6)}" fill="${b.c}" stroke="rgba(0,0,0,.4)"/>`;
+  const bin=(b,x,top,i)=>{const bw=(b.w-GAP)*sc,bd=b.d*sc,y=top?y0:y0+rh-bd,cx=x+GAP/2*sc,lid=Math.max(2,bd*.12);
+    let t=`<g class="b" data-k="${esc(b.k)}" data-t="${esc(b.n+' · '+sizeLbl(b.s)+' · '+KARL[b.s][1]+' × '+KARL[b.s][2]+' mm')}" style="--i:${i};--dy:${top?-18:18}px"><rect x="${cx}" y="${y}" width="${bw}" height="${bd}" rx="${Math.min(6,bw/6)}" fill="${b.c}" stroke="rgba(0,0,0,.4)"/>`;
     if(b.k==='glf')t+=`<rect x="${cx}" y="${y}" width="${bw}" height="${bd}" rx="${Math.min(6,bw/6)}" fill="url(#glfp)"/>`;
     t+=`<rect x="${cx}" y="${top?y:y+bd-lid}" width="${bw}" height="${lid}" fill="rgba(0,0,0,.25)"/>`;
     const inner=bd-lid,ix=cx,iy=top?y+lid:y,icon=Math.min(bw*.7,inner*.58,40);
     if(icon>=9){const hasTxt=bw>=26&&inner>icon+16;const fs=Math.min(11,bw/3.6);const block=icon+(hasTxt?fs+4:0);const ty=iy+(inner-block)/2;
       t+=`<use href="#ic-${b.ic}" x="${ix+(bw-icon)/2}" y="${ty}" width="${icon}" height="${icon}"/>`;
       if(hasTxt)t+=`<text x="${ix+bw/2}" y="${ty+icon+fs+1}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">${esc(b.s==='Rullhäck'?'RH':(b.k==='glo'||b.k==='glf')&&bw>=44?b.a:b.s)}</text>`}
-    return t};
-  let x=x0;for(const b of R.A){s+=bin(b,x,true);x+=b.w*sc}
-  x=x0;for(const b of R.B){s+=bin(b,x,false);x+=b.w*sc}
+    return t+'</g>'};
+  let x=x0,bi=0;for(const b of R.A){s+=bin(b,x,true,bi++);x+=b.w*sc}
+  x=x0;for(const b of R.B){s+=bin(b,x,false,bi++);x+=b.w*sc}
   const gy=y0+(R.A.length?Math.max(...R.A.map(b=>b.d)):0)*sc,gh=R.g*sc;
   s+=`<line x1="${x0+8}" y1="${gy+gh/2}" x2="${x0+rw-8}" y2="${gy+gh/2}" stroke="var(--line)" stroke-dasharray="6 6"/>`;
   if(gh>16)s+=`<rect x="${x0+rw/2-62}" y="${gy+gh/2-11}" width="124" height="22" fill="var(--panel)"/><text x="${x0+rw/2}" y="${gy+gh/2+5}" text-anchor="middle" font-size="13" fill="var(--mut)">Gång ${fmt(R.g/1000,1)} m</text>`;
   const dw=Math.min(gh*.9,1000*sc),dy=gy+(gh-dw)/2;
-  s+=`<rect x="${x0-wall-1}" y="${dy}" width="${wall+2}" height="${dw}" fill="var(--panel)"/><line x1="${x0}" y1="${dy}" x2="${x0+dw}" y2="${dy}" stroke="var(--acc)" stroke-width="2"/><path d="M${x0+dw} ${dy} A${dw} ${dw} 0 0 1 ${x0} ${dy+dw}" fill="none" stroke="var(--acc)" stroke-dasharray="3 3"/>`;
+  s+=`<rect x="${x0-wall-1}" y="${dy}" width="${wall+2}" height="${dw}" fill="var(--panel)"/><line class="leaf" style="transform-origin:${x0}px ${dy}px" x1="${x0}" y1="${dy}" x2="${x0+dw}" y2="${dy}" stroke="var(--acc)" stroke-width="2"/><path class="arc" d="M${x0+dw} ${dy} A${dw} ${dw} 0 0 1 ${x0} ${dy+dw}" fill="none" stroke="var(--acc)" stroke-dasharray="3 3"/>`;
   if(!narrow)s+=`<text x="${x0-wall-8}" y="${dy+dw/2+4}" text-anchor="end" font-size="12" fill="var(--acc)">Dörr</text>`;
   const dimY=y0+rh+wall+22,dimX=x0+rw+wall+20;
-  s+=`<g stroke="var(--ink)" stroke-width="1"><line x1="${x0}" y1="${dimY}" x2="${x0+rw}" y2="${dimY}"/><line x1="${x0}" y1="${dimY-6}" x2="${x0}" y2="${dimY+6}"/><line x1="${x0+rw}" y1="${dimY-6}" x2="${x0+rw}" y2="${dimY+6}"/><line x1="${dimX}" y1="${y0}" x2="${dimX}" y2="${y0+rh}"/><line x1="${dimX-6}" y1="${y0}" x2="${dimX+6}" y2="${y0}"/><line x1="${dimX-6}" y1="${y0+rh}" x2="${dimX+6}" y2="${y0+rh}"/></g>`;
-  s+=`<rect x="${x0+rw/2-48}" y="${dimY-10}" width="96" height="20" fill="var(--floor)"/><text x="${x0+rw/2}" y="${dimY+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${fmt(R.L/1000)} m</text>`;
-  s+=`<text transform="translate(${dimX+16} ${y0+rh/2}) rotate(-90)" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${fmt(R.W/1000)} m</text>`;
-  plan.innerHTML=s;
+  s+=`<g class="dim" stroke="var(--ink)" stroke-width="1"><line x1="${x0}" y1="${dimY}" x2="${x0+rw}" y2="${dimY}"/><line x1="${x0}" y1="${dimY-6}" x2="${x0}" y2="${dimY+6}"/><line x1="${x0+rw}" y1="${dimY-6}" x2="${x0+rw}" y2="${dimY+6}"/><line x1="${dimX}" y1="${y0}" x2="${dimX}" y2="${y0+rh}"/><line x1="${dimX-6}" y1="${y0}" x2="${dimX+6}" y2="${y0}"/><line x1="${dimX-6}" y1="${y0+rh}" x2="${dimX+6}" y2="${y0+rh}"/></g>`;
+  s+=`<g class="dimt"><rect x="${x0+rw/2-48}" y="${dimY-10}" width="96" height="20" fill="var(--floor)"/><text x="${x0+rw/2}" y="${dimY+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${fmt(R.L/1000)} m</text>`;
+  s+=`<text transform="translate(${dimX+16} ${y0+rh/2}) rotate(-90)" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${fmt(R.W/1000)} m</text></g>`;
+  if(FX.grid)s+=`<g id="xh" style="display:none" pointer-events="none"><line id="xv" stroke="var(--acc)" stroke-dasharray="4 3"/><line id="xz" stroke="var(--acc)" stroke-dasharray="4 3"/><rect id="xb" rx="4" fill="var(--panel)" stroke="var(--acc)"/><text id="xt" font-size="12" font-weight="700" fill="var(--acc)"></text></g>`;
+  plan.innerHTML=s;plan.classList.toggle('anim',A);plan.classList.remove('hk');GEO={x0,y0,rw,rh,sc};
+  plan.style.setProperty('--st',Math.min(30,700/Math.max(1,R.nBins))+'ms');tipOff();
 }
 const ro=new ResizeObserver(draw);ro.observe(plan);
 
 function all(){
   R=calc();$('antalLbl').textContent=UNIT[S.typ][0];
   $('scenWrap').style.display=S.typ==='LGH'?'':'none';$('scenTxt').textContent=SCEN[S.scen];
-  renderTable(R);renderCmp(R);renderRes(R);renderCost(R);renderNyck();draw();save();
+  renderTable(R);renderCmp(R);renderRes(R);renderCost(R);renderNyck();mark();draw();save();fx();
 }
-function soft(){R=calc();renderRes(R);renderCost(R);draw();save();
+function soft(){R=calc();renderRes(R);renderCost(R);mark();draw();save();
   const tr=$('tab').tBodies[0].rows;R.rows.forEach((r,i)=>{const c=tr[i]?.cells;if(!c)return;
     if(r.custom===undefined){c[4].textContent=r.active?fmt(r.wk,0):'–';c[5].textContent=r.active?fmt(r.calcN,2):'–';c[6].innerHTML=`<b>${r.active?r.n:'–'}</b>`}else c[6].innerHTML=`<b>${r.n}</b>`;
-    c[8].textContent=r.active?fmt(r.len):'–';c[9].innerHTML=feeCell(r)});foot(R)}
+    c[8].textContent=r.active?fmt(r.len):'–';c[9].innerHTML=feeCell(r)});foot(R);fx()}
 
 $('inp').addEventListener('input',e=>{const t=e.target,id=t.id;
   if(id==='namn'){S.namn=t.value;save();return}
@@ -398,7 +434,48 @@ $('copy').onclick=async()=>{
   const L=[`Dimensionering av avfallsutrymme${S.namn?' – '+S.namn:''}`,`${TYPES[S.typ]}${S.typ==='LGH'?' ('+S.scen+')':''}, ${S.antal} ${UNIT[S.typ][1]}`,''];
   R.rows.filter(r=>r.active&&r.n>0).forEach(r=>L.push(`${r.f.n}: ${r.n} × ${sizeLbl(r.r.s)}${r.r.i?', '+r.r.i.toLowerCase():''}`));
   L.push('',`Kärl totalt: ${R.nBins}`,`Längd: ${fmt(R.L/1000)} m, bredd: ${fmt(R.W/1000)} m (gång ${fmt(R.g/1000,1)} m)`,`Yta (innermått): ${fmt(R.L*R.W/1e6,1)} m²`,`Kärl större än 400 l: ${S.ori==='kort'?'kortsidan':'långsidan'} mot väggen`,'',`Årskostnad enligt avfallstaxa 2027: ${kr(R.sum)} (fast ${kr(R.fast)}, hämtning ${kr(R.hamt)}, vikt ${kr(R.vikt)}${R.gfee?', gångavstånd '+kr(R.gfee):''})`);
-  try{await navigator.clipboard.writeText(L.join('\n'));$('copyMsg').textContent='Kopierat.'}catch(err){$('copyMsg').textContent='Kopieringen tilläts inte i den här vyn.'}};
+  try{await navigator.clipboard.writeText(L.join('\n'));if(FX.copy){$('copyMsg').textContent='';copied()}else $('copyMsg').textContent='Kopierat.'}catch(err){$('copyMsg').textContent='Kopieringen tilläts inte i den här vyn.'}};
+/* ===== EFFEKTER ===== */
+const FX={anim:true,count:true,flash:true,hover:true,grid:true,copy:true},RV={},DV={},PN={},RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let rTok=0,animNext=false,lastN,GEO=null,firstFx=true;
+const qa=q=>[...document.querySelectorAll(q)];
+
+function mark(){if(R.nBins!==lastN)animNext=true;lastN=R.nBins}
+function fx(){
+  qa('#tab tbody tr').forEach(t=>{const key=t.dataset.k||'c'+t.dataset.c,c=t.cells[6];if(!c)return;const v=c.textContent;
+    if(!firstFx&&FX.flash&&PN[key]!==undefined&&PN[key]!==v){c.classList.remove('hl');void c.offsetWidth;c.classList.add('hl')}PN[key]=v});
+  const tot=document.querySelector('#kost .tot td:last-child');if(tot){const v=tot.textContent;if(!firstFx&&FX.flash&&PN.tot!==undefined&&PN.tot!==v)tot.classList.add('hl');PN.tot=v}
+  firstFx=false}
+
+/* kärlen visar sina mått */
+const fig=plan.parentNode,tip=document.createElement('div');tip.className='tip';tip.setAttribute('aria-hidden','true');fig.appendChild(tip);
+function tipOff(){tip.classList.remove('on')}
+const hi=k=>{plan.classList.toggle('hk',!!k);plan.querySelectorAll('.b').forEach(g=>g.classList.toggle('on',g.dataset.k===k));
+  $('legend').classList.toggle('hk',!!k);qa('#legend [data-k]').forEach(s=>s.classList.toggle('on',s.dataset.k===k));
+  qa('#tab tbody tr').forEach(t=>t.classList.toggle('on',!!k&&(t.dataset.k||'c'+t.dataset.c)===k))};
+const showBin=g=>{hi(g.dataset.k);const r=g.getBoundingClientRect(),f=fig.getBoundingClientRect(),below=r.top-f.top<56;
+  tip.textContent=g.dataset.t;tip.classList.toggle('below',below);tip.style.left=Math.max(80,Math.min(f.width-80,r.left+r.width/2-f.left))+'px';tip.style.top=((below?r.bottom:r.top)-f.top)+'px';tip.classList.add('on')};
+plan.addEventListener('pointerover',e=>{if(!FX.hover)return;const g=e.target.closest('.b');if(g)showBin(g);else{hi(null);tipOff()}});
+plan.addEventListener('pointerdown',e=>{if(!FX.hover||e.pointerType==='mouse')return;const g=e.target.closest('.b');if(g)showBin(g);else{hi(null);tipOff()}});
+$('legend').addEventListener('mouseover',e=>{const s=e.target.closest('[data-k]');if(FX.hover&&s)hi(s.dataset.k)});
+$('legend').addEventListener('mouseleave',()=>hi(null));
+$('tab').tBodies[0].addEventListener('mouseover',e=>{const t=e.target.closest('tr');if(FX.hover&&t)hi(t.dataset.k||'c'+t.dataset.c)});
+$('tab').tBodies[0].addEventListener('mouseleave',()=>hi(null));
+
+/* mätkors */
+const at=(el,o)=>{for(const k in o)el.setAttribute(k,o[k])};
+plan.addEventListener('pointermove',e=>{const g=plan.querySelector('#xh');if(!FX.grid||!g||!GEO||e.pointerType!=='mouse')return;
+  const b=plan.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,{x0,y0,rw,rh,sc}=GEO;
+  if(x<x0||x>x0+rw||y<y0||y>y0+rh){g.style.display='none';return}g.style.display='';
+  at(g.querySelector('#xv'),{x1:x,y1:y0,x2:x,y2:y0+rh});at(g.querySelector('#xz'),{x1:x0,y1:y,x2:x0+rw,y2:y});
+  const t=g.querySelector('#xt'),right=x>x0+rw-150,up=y>y0+28;t.textContent=`${fmt((x-x0)/sc/1000)} × ${fmt((y-y0)/sc/1000)} m`;
+  at(t,{x:right?x-10:x+10,y:up?y-10:y+22,'text-anchor':right?'end':'start'});const bb=t.getBBox();at(g.querySelector('#xb'),{x:bb.x-5,y:bb.y-3,width:bb.width+10,height:bb.height+6})});
+plan.addEventListener('pointerleave',()=>{const g=plan.querySelector('#xh');if(g)g.style.display='none';hi(null);tipOff()});
+
+/* kopieringen bekräftas */
+const copied=()=>{const b=$('copy');if(b.classList.contains('ok'))return;const h=b.innerHTML;b.classList.add('ok');
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg>Kopierat';setTimeout(()=>{b.classList.remove('ok');b.innerHTML=h},2200)};
+
 renderInputs();all();
 }
 </script>
