@@ -186,7 +186,7 @@ const fmt=(x,d=2)=>Number(x).toLocaleString('sv-SE',{minimumFractionDigits:d,max
 const kr=x=>Math.round(x).toLocaleString('sv-SE')+' kr';
 
 const INT={'4 ggr / vecka':208,'3 ggr / vecka':156,'2 ggr / vecka':104,'Varje vecka':52,'Varannan vecka':26,'1 ggr / 4:e vecka':13};
-const KARL={'140':[140,500,550,1065],'190':[190,559,690,1075],'240':[240,580,731,1072],'370':[370,770,811,1097],'400':[400,980,780,1130],'500':[500,980,740,1260],'660':[660,1265,774,1218],'770':[770,1265,774,1368],'1000':[1000,1254,1090,1354],'Rullhäck':[550,800,750,1300]};
+const KARL={'140':[140,500,550,1065],'190':[190,559,690,1075],'370':[370,770,811,1097],'660':[660,1265,774,1218],'Rullhäck':[550,800,750,1300]};
 const GAP=100;
 const TYPES={LGH:'Lägenheter',SKOLA:'Skola',FORSKOLA:'Förskola',VARD:'Vårdboende',KONTOR:'Kontor'};
 const UNIT={LGH:['Antal lägenheter','hushåll'],SKOLA:['Antal elever','elev'],FORSKOLA:['Antal barn','barn'],VARD:['Antal boende','boende'],KONTOR:['Antal kvadratmeter (m²)','m²']};
@@ -216,11 +216,11 @@ const FR=[
  {k:'mat',n:'Matavfall',a:'Mat',c:C.mat,int:I5,sz:['140'],d:['Varannan vecka','140',1]},
  {k:'rest',n:'Restavfall',a:'Rest',c:C.rest,int:I5,sz:['190','370','660'],d:['Varannan vecka','660',1]},
  {k:'tidn',n:'Tidningar',a:'Tidn',c:C.papper,valfri:1,int:FORP3,sz:['190','370','660'],d:['Varannan vecka','370',1]},
- {k:'papp',n:'Pappersförpackningar',a:'Papp',c:C.kartong,int:FORP4,sz:['190','240','370','660'],d:['Varannan vecka','660',1]},
- {k:'plast',n:'Plastförpackningar',a:'Plast',c:C.plast,int:FORP4,sz:['190','240','370','660'],d:['Varannan vecka','660',1]},
- {k:'met',n:'Metallförpackningar',a:'Metall',c:C.metall,int:FORP3,sz:['140','190','240','370'],d:['1 ggr / 4:e vecka','190',1]},
- {k:'glo',n:'Ofärgade glasförpackningar',a:'Ofärgat',c:C.glas,int:FORP3,sz:['190','240','370'],d:['1 ggr / 4:e vecka','190',1]},
- {k:'glf',n:'Färgade glasförpackningar',a:'Färgat',c:C.glas,int:FORP3,sz:['190','240','370'],d:['1 ggr / 4:e vecka','190',1]},
+ {k:'papp',n:'Pappersförpackningar',a:'Papp',c:C.kartong,int:FORP4,sz:['190','370','660'],d:['Varannan vecka','660',1]},
+ {k:'plast',n:'Plastförpackningar',a:'Plast',c:C.plast,int:FORP4,sz:['190','370','660'],d:['Varannan vecka','660',1]},
+ {k:'met',n:'Metallförpackningar',a:'Metall',c:C.metall,int:FORP3,sz:['140','190','370'],d:['1 ggr / 4:e vecka','190',1]},
+ {k:'glo',n:'Ofärgade glasförpackningar',a:'Ofärgat',c:C.glas,int:FORP3,sz:['190','370'],d:['1 ggr / 4:e vecka','190',1]},
+ {k:'glf',n:'Färgade glasförpackningar',a:'Färgat',c:C.glas,int:FORP3,sz:['190','370'],d:['1 ggr / 4:e vecka','190',1]},
  {k:'well',n:'Wellpapp',a:'Well',c:C.kartong,int:['3 ggr / vecka','2 ggr / vecka','Varje vecka','Varannan vecka','1 ggr / 4:e vecka'],sz:['Rullhäck','660'],d:['','Rullhäck',0]}];
 const SCEN={'Låg':'Kan användas när avfallsflödena uppskattas vara lägre än normalt, t.ex. studentbostäder.','Normal':'Lämpligt för de flesta flerbostadshus och bör användas som standardschablon.','Hög':'Kan användas när avfallsflödena är högre än genomsnittet, t.ex. lägenheter med många personer per hushåll.'};
 const CUSTC=['#e10f1e','#f0910a','#006432','#6b5b95'];
@@ -231,6 +231,9 @@ const fresh=()=>({namn:'',typ:'LGH',scen:'Normal',antal:20,ori:'lang',gang:1.5,e
   fr:Object.fromEntries(FR.map(f=>[f.k,{on:!!f.d[2],i:f.d[0],s:f.d[1],o:'',cs:'',cn:''}])),cust:[],N:JSON.parse(JSON.stringify(N0))});
 try{S=JSON.parse(localStorage.getItem('avfrum-v3'))}catch(e){}
 if(!S||!S.fr)S=fresh();
+// Sparade val med kärlstorlekar som inte längre finns återställs till standard
+FR.forEach(f=>{const r=S.fr[f.k];if(r&&!f.sz.includes(r.s))r.s=f.d[1];if(r&&r.cs&&!KARL[r.cs])r.cs=''});
+(S.cust||[]).forEach(u=>{if(!KARL[u.s])u.s='190'});
 const save=()=>{try{localStorage.setItem('avfrum-v3',JSON.stringify(S))}catch(e){}};
 
 const col=()=>S.typ==='LGH'?COLS.indexOf('LGH '+S.scen):COLS.indexOf(S.typ);
@@ -265,9 +268,9 @@ function calc(){
   const dA=Math.max(0,...A.map(b=>b.d)),dB=Math.max(0,...B.map(b=>b.d));
   const ex=Math.max(0,+S.extra||0)*1000,g=Math.max(0,+S.gang||0)*1000;
   const L=bins.length?Math.max(lenA,lenB)+ex:0,W=bins.length?dA+dB+g:0;
-  const G=tot/1000,any1000=rows.some(r=>r.active&&r.r.s==='1000');
+  const G=tot/1000;
   const xL=G>0?G/2+(S.ori==='kort'?0.45:(1265+GAP)/2000)+ex/1000:0;
-  const xW=S.ori==='kort'?2*1.265+g/1000:(any1000?2*1.09:2*0.811)+g/1000;
+  const xW=S.ori==='kort'?2*1.265+g/1000:2*0.811+g/1000;
   // kostnad
   const fast=lgh?645*S.antal:1120;
   const hamt=rows.reduce((a,r)=>a+r.fee,0);
@@ -386,7 +389,7 @@ $('tab').addEventListener('input',e=>{const t=e.target,tr=t.closest('tr');if(!tr
   if(t.dataset.x==='o'){S.fr[tr.dataset.k].o=t.value;soft()}
   if(t.dataset.cu&&t.tagName==='INPUT'){S.cust[+tr.dataset.c][t.dataset.cu]=t.value;soft()}});
 $('tab').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){S.cust.splice(+d,1);all()}});
-$('addCustom').onclick=()=>{if(S.cust.length>=4)return;S.cust.push({name:'',s:'240',n:'1'});all()};
+$('addCustom').onclick=()=>{if(S.cust.length>=4)return;S.cust.push({name:'',s:'190',n:'1'});all()};
 $('cmp').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr');if(tr&&t.dataset.x){S.fr[tr.dataset.k][t.dataset.x]=t.value;all();$('cmpBox').open=true}});
 $('nyck').addEventListener('change',e=>{const k=e.target.dataset.n;if(k){S.N[k][col()]=Math.max(0,+e.target.value||0);all()}});
 $('resetN').onclick=()=>{S.N=JSON.parse(JSON.stringify(N0));all()};
