@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dimensionering av avfallsutrymme</title>
+<meta name="claude:search" content="Kalkylator för att dimensionera ett avfallsutrymme utifrån verksamhetstyp, antal lägenheter eller personer, hämtningsintervall och kärlstorlekar, med avgifter enligt en kommunal avfallstaxa för 2027. Räknar ut antal kärl per fraktion, utrymmets längd, bredd och yta samt årskostnad, och ritar en skalenlig planskiss där kärlen har nordiska sorteringssymboler och färger. Liknar en planeringsmodell för avfallsrum och miljörum.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: saklig planeringshandling, lugn och exakt
+   IDEA: en arkitektritning – planskissen på ritningsbordet
+   PICTURE: skalenlig plan av rummet, kärlen i de nordiska sorteringsfärgerna med symboler
+   COLOUR and TYPE: sten, svart, tegelröd accent; Schibsted Grotesk
+   LAYOUT: indata till vänster, ritning och resultat stort till höger, tabell och kostnad under */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141414,#ece8e2);--mut:light-dark(#5d5852,#a59e95);--line:light-dark(#cfcac2,#3a3530);--acc:#c8371e;--floor:light-dark(#f6f4f0,#1c1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1,h2{font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,3.4vw,40px)}h2{font-size:22px;margin-bottom:12px}
+.mut{color:var(--mut)}.small{font-size:13px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc);cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+.scroll{overflow-x:auto}
+.sym{display:inline-block;width:26px;height:26px;border-radius:5px;vertical-align:middle;flex:none}
+.sym svg{width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Förenklade, egenritade versioner av de nordiska sorteringssymbolerna: vit ikon på kategorifärg -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ic-mat" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v2.5"/><path d="M12.4 4.6c1.4-1.3 3-1.4 4.1-.9-.6 1.3-2.2 2.1-4.1.9z" fill="#fff"/><path d="M8 6.8c1.3-.6 2.7-.6 4 0 1.3-.6 2.7-.6 4 0-.4 2.4-2.2 3.2-2.2 5.2s1.8 2.8 2.2 5.2c-1.3.6-2.7.6-4 0-1.3.6-2.7.6-4 0 .4-2.4 2.2-3.2 2.2-5.2S8.4 9.2 8 6.8z"/></g></symbol>
+    <symbol id="ic-rest" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.2 12 7l2.5-2.8"/><path d="M10.2 7.6h3.6c3 1.6 5 4.8 5 8.2 0 2.6-1.8 4.2-6.8 4.2s-6.8-1.6-6.8-4.2c0-3.4 2-6.6 5-8.2z"/></g></symbol>
+    <symbol id="ic-tidn" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h12v13a2 2 0 0 0 2 2H7a2 2 0 0 1-2-2z"/><path d="M17 9h2v9a1 1 0 0 1-2 0"/><path d="M8 8.5h6M8 11.5h6M8 14.5h6M8 17h4"/></g></symbol>
+    <symbol id="ic-papp" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6v2.5l2 3.2V20.5H7V9.2L9 6z"/><path d="M7 9.2h10M9 6h6"/><path d="M10 13h4"/></g></symbol>
+    <symbol id="ic-plast" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.5h3.4v2.3c2 1 3.3 2.6 3.3 4.7v8.3c0 1-.8 1.7-1.7 1.7H8.7c-1 0-1.7-.7-1.7-1.7v-8.3c0-2.1 1.3-3.7 3.3-4.7z"/><path d="M7 12.5h10M7 16h10"/></g></symbol>
+    <symbol id="ic-met" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.5" rx="5.5" ry="2"/><path d="M6.5 6.5v11c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2v-11"/><path d="M6.5 10.5c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2M6.5 14.5c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"/></g></symbol>
+    <symbol id="ic-glo" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h3v4c1.3.8 2 1.9 2 3.3V20H5v-9.7C5 8.9 5.7 7.8 7 7z"/><path d="M14.5 9.5h4.5v2h-4.5zM14.2 11.5h5.1l.4 1.2V20h-5.9v-7.3z"/><path d="M7.3 11v6M16 14v4" stroke-width="1.2" opacity=".8"/></g></symbol>
+    <symbol id="ic-glf" viewBox="0 0 24 24"><g stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h3v4c1.3.8 2 1.9 2 3.3V20H5v-9.7C5 8.9 5.7 7.8 7 7z" fill="#6b3d14"/><path d="M14.5 9.5h4.5v2h-4.5z" fill="#fff"/><path d="M14.2 11.5h5.1l.4 1.2V20h-5.9v-7.3z" fill="#1f5e2a"/></g></symbol>
+    <symbol id="ic-well" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M4 9l2.5-4h11L20 9M12 5v4M10 9v3h4V9"/></g></symbol>
+    <symbol id="ic-cust" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 12H7.2zM5 8h14M10 5h4"/></g></symbol>
+  </defs>
+</svg>
+
+<style>
+.top p{margin:6px 0 0;max-width:72ch}
+</style>
+<header class="band top" style="padding-bottom:0">
+  <h1>Dimensionering av avfallsutrymme</h1>
+  <p class="mut">Ange verksamhet och insamlingslösning. Kalkylatorn räknar fram antal kärl per fraktion, utrymmets innermått och årskostnaden enligt Kungälvs kommuns avfallstaxa 2027, och ritar en skalenlig planskiss.</p>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.f{display:grid;gap:4px;margin-bottom:12px}.f label{font-size:14px;font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.res div{border-top:3px solid var(--ink);padding-top:6px}
+.res div.big{border-color:var(--acc)}
+.res b{display:block;font-size:clamp(22px,2.6vw,32px);line-height:1.1;white-space:nowrap}
+.res span{font-size:13px;color:var(--mut)}
+.fig{position:relative;min-height:400px;background:var(--floor);border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.warn{margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--panel));font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend .sym{width:22px;height:22px}
+.excel{font-size:13px;color:var(--mut);margin-top:8px}
+@media(max-width:1000px){.res{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.fig{min-height:250px}}
+@media(max-width:860px){.main{grid-template-columns:1fr}.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band main">
+  <form class="card" id="inp" onsubmit="return false">
+    <div class="f"><label for="namn">Namn på verksamhet</label><input id="namn" placeholder="T.ex. Brf Kastellet"></div>
+    <div class="f"><label for="typ">Verksamhetstyp</label>
+      <select id="typ"><option value="LGH">Lägenheter</option><option value="SKOLA">Skola</option><option value="FORSKOLA">Förskola</option><option value="VARD">Vårdboende</option><option value="KONTOR">Kontor</option></select></div>
+    <div class="f" id="scenWrap"><label for="scen">Scenario</label>
+      <select id="scen"><option>Låg</option><option selected>Normal</option><option>Hög</option></select>
+      <span class="small mut" id="scenTxt"></span></div>
+    <div class="f"><label for="antal" id="antalLbl">Antal lägenheter</label><input id="antal" type="number" min="0" step="1" value="20" inputmode="numeric"></div>
+    <div class="f"><label for="ori">Kärl större än 400 liter</label>
+      <select id="ori"><option value="lang">Långsidan mot väggen</option><option value="kort">Kortsidan mot väggen</option></select></div>
+    <div class="two">
+      <div class="f"><label for="gang">Gångbredd (m)</label><input id="gang" type="number" min="0.8" step="0.1" value="1.5" inputmode="decimal"></div>
+      <div class="f"><label for="extra">Extra längd (m)</label><input id="extra" type="number" min="0" step="0.1" value="0" inputmode="decimal"></div>
+    </div>
+    <p class="small mut" style="margin:0">Extra längd kan avse yta för grovavfall, mellanlagring eller framtida behov. Beräkningen omfattar allt avfall från verksamheten, därför ska personal inte räknas med.</p>
+  </form>
+
+  <div>
+    <div class="res" id="res"></div>
+    <div class="fig"><svg id="plan" role="img" aria-label="Planskiss av avfallsutrymmet"></svg></div>
+    <div class="legend" id="legend"></div>
+    <div id="warns"></div>
+    <p class="excel" id="excel"></p>
+  </div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;background:var(--panel)}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;font-weight:500;color:var(--mut)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td select{min-width:156px;padding-right:4px}
+td,th{padding-inline:7px}
+td input.cnt{min-width:64px;width:72px}
+.fn{display:flex;align-items:center;gap:10px;min-width:170px}
+tfoot td{font-weight:700;border-bottom:0}
+tr.off td:not(:first-child){opacity:.4}
+tr.off select,tr.off input.cnt{pointer-events:none}
+.tag{font-size:12px;color:var(--acc);display:block}
+</style>
+<section class="band" style="padding-top:0">
+  <h2>Kärl per fraktion</h2>
+  <p class="mut small" style="margin:-4px 0 12px">Insamling av tidningar är frivillig och kan kryssas ur. Intervall och kärlstorlekar följer taxans tjänster för lägenheter och verksamheter. Antal kärl beräknas automatiskt, men kan skrivas över i kolumnen Eget antal.</p>
+  <div class="scroll"><table id="tab">
+    <thead><tr><th>Med</th><th>Fraktion</th><th>Hämtningsintervall</th><th>Kärlvolym</th><th class="n">Liter/vecka</th><th class="n">Beräknat</th><th class="n">Antal kärl</th><th>Eget antal</th><th class="n">Längd (m)</th><th class="n">Avgift (kr/år)</th></tr></thead>
+    <tbody></tbody><tfoot></tfoot>
+  </table></div>
+  <p style="margin-top:12px"><button class="ghost" id="addCustom" type="button">Lägg till valfri fraktion</button></p>
+</section>
+
+<style>
+.cost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:24px;align-items:start}
+.cost table td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cost .tot td{font-weight:700;font-size:18px;border-top:2px solid var(--ink);border-bottom:0}
+@media(max-width:760px){.cost{grid-template-columns:1fr}}
+</style>
+<section class="band" style="padding-top:0">
+  <h2>Årskostnad enligt avfallstaxa 2027</h2>
+  <div class="cost">
+    <div class="scroll"><table id="kost"><tbody></tbody></table>
+      <p class="small mut">Avgifterna avser helårshämtning vid lägenheter och verksamheter med kärl, per år och inklusive moms (taxa antagen av kommunfullmäktige 2026-11-19, gäller fr.o.m. 2027-01-01). Viktavgiften är en uppskattning, eftersom den debiteras efter faktisk invägd mängd restavfall. Matavfall har ingen viktavgift.</p></div>
+    <form class="card" id="kinp" onsubmit="return false">
+      <div class="f"><label for="kg">Restavfall (kg per år)</label><input id="kg" type="number" min="0" step="1" inputmode="numeric"><span class="small mut" id="kgTxt"></span></div>
+      <div class="f"><label for="gav">Gångavstånd till hämtfordonet (m)</label><input id="gav" type="number" min="0" step="1" value="0" inputmode="numeric"><span class="small mut">Upp till 10 m ingår. Därutöver 5 kr per meter, minst 35 kr, per tillfälle och kärl.</span></div>
+    </form>
+  </div>
+</section>
+
+<style>
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 18px;margin-bottom:14px}
+summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+details p{max-width:75ch}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+</style>
+<section class="band" style="padding-top:0">
+  <details id="cmpBox"><summary>Jämför med nuvarande dimensionering</summary>
+    <p class="mut small">Mata in befintliga kärl för en verksamhet som redan finns. Tänk på att det beräknade behovet förutsätter sortering av majoriteten av fraktionerna.</p>
+    <div class="scroll"><table id="cmp"><thead><tr><th>Fraktion</th><th>Nuvarande kärlstorlek</th><th>Nuvarande antal</th><th class="n">Beräknat antal</th><th class="n">Skillnad</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+  </details>
+  <details><summary>Nyckeltal och kärlmått</summary>
+    <p class="mut small">Nyckeltalen avser fastighetsnära insamling av förpackningar och tidningar med utsortering av matavfall. Lägenheter följer Avfall Sveriges Handbok för avfallsutrymmen. Värdena kan anpassas till kommunens förhållanden, men ändringar bör göras med försiktighet.</p>
+    <div class="scroll"><table id="nyck"><thead></thead><tbody></tbody></table></div>
+    <div class="btnrow"><button class="ghost" id="resetN" type="button">Återställ nyckeltal</button></div>
+    <div class="scroll"><table id="karl"><thead><tr><th>Kärl</th><th class="n">Volym (l)</th><th class="n">Bredd (mm)</th><th class="n">Djup (mm)</th><th class="n">Höjd med lock (mm)</th></tr></thead><tbody></tbody></table></div>
+    <p class="small mut">Måtten är de vanligaste svenska kärltillverkarnas maximala mått. Mellan kärlen räknas 100 mm. Höjden anges för att kunna sätta sidoskydd på väggarna i rätt höjd.</p>
+  </details>
+  <details><summary>Så räknar kalkylatorn</summary>
+    <p><b>Antal kärl.</b> Volym per vecka (nyckeltal × antal) delas med kärlvolymen och med antal tömningar per vecka. Om det beräknade antalet ligger mindre än 0,1 över ett heltal avrundas det nedåt, annars uppåt.</p>
+    <p><b>Wellpapp och pappersförpackningar.</b> Nyckeltalen gäller dem som en fraktion. Väljs båda fördelas volymen 70 % wellpapp och 30 % pappersförpackningar. Väljs bara den ena förutsätts allt hamna i samma behållare. Wellpapp kan inte väljas för lägenheter och har ingen avgift i taxan, eftersom den hämtas av egen entreprenör.</p>
+    <p><b>Taxan.</b> Hämtningsavgiften är antal kärl × taxans avgift per kärl och år för vald storlek och intervall. Fast avgift är 645 kr per lägenhet eller 1 120 kr per verksamhet. Viktavgiften är 2,40 kr per kg restavfall, och för lägenheter används taxans exempel på 333 kg per lägenhet och år om inget annat anges. Förpackningar töms utan avgift var fjärde vecka, medan tätare tömning kostar. Kommunen avgör lämpligt insamlingssystem och intervall för förpackningar. Kombinationer som taxan inte erbjuder markeras.</p>
+    <p><b>Utrymmets storlek.</b> Kärlen ställs längs båda långväggarna med en gång i mitten. Kalkylatorn fördelar kärlen på två rader så att den längsta raden blir så kort som möjligt, och längden blir den längsta raden plus extra längd. Bredden blir djupet på det djupaste kärlet på respektive sida plus gångbredden. Måtten är innermått och yta för fordonets uppställningsplats ingår inte.</p>
+    <p><b>Symboler.</b> Kärlen följer färgerna i det nordiska symbolsystemet för avfallssortering (Avfall Sverige). Ikonerna är förenklade versioner. Båda glasfraktionerna har samma kategorifärg, därför visas färgat glas med fyllda flaskor och randigt kärl, och ofärgat glas med konturflaskor. Originalfilerna finns att ladda ned via sverigesorterar.se.</p>
+    <p><b>Annan rumsform.</b> Har utrymmet en annan form måste möbleringen göras så att alla kärl får plats och kan dras ut för tömning. Den sammanlagda kärllängden motsvarar då inte nödvändigtvis vägglängden.</p>
+  </details>
+  <div class="btnrow"><button id="copy" type="button">Kopiera sammanställning</button><button class="ghost" id="reset" type="button">Börja om</button><span class="small mut" id="copyMsg" aria-live="polite" style="align-self:center"></span></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(x,d=2)=>Number(x).toLocaleString('sv-SE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const kr=x=>Math.round(x).toLocaleString('sv-SE')+' kr';
+
+const INT={'4 ggr / vecka':208,'3 ggr / vecka':156,'2 ggr / vecka':104,'Varje vecka':52,'Varannan vecka':26,'1 ggr / 4:e vecka':13};
+const KARL={'140':[140,500,550,1065],'190':[190,559,690,1075],'240':[240,580,731,1072],'370':[370,770,811,1097],'400':[400,980,780,1130],'500':[500,980,740,1260],'660':[660,1265,774,1218],'770':[770,1265,774,1368],'1000':[1000,1254,1090,1354],'Rullhäck':[550,800,750,1300]};
+const GAP=100;
+const TYPES={LGH:'Lägenheter',SKOLA:'Skola',FORSKOLA:'Förskola',VARD:'Vårdboende',KONTOR:'Kontor'};
+const UNIT={LGH:['Antal lägenheter','hushåll'],SKOLA:['Antal elever','elev'],FORSKOLA:['Antal barn','barn'],VARD:['Antal boende','boende'],KONTOR:['Antal kvadratmeter (m²)','m²']};
+const COLS=['LGH Låg','LGH Normal','LGH Hög','SKOLA','FORSKOLA','VARD','KONTOR'];
+const N0={
+ mat:[5,10,15,1.75,3.5052,7.9451,0.045672],
+ rest:[40,50,60,9.7273,18.375,143.4783,0.408873],
+ tidn:[2.5,5,7.5,0.70896,0.95677,2.61236,0.072299],
+ papp:[40,50,60,6.36108,9.23077,32.47569,0.149628],
+ plast:[20,30,40,1.06832,2.3125,14.01422,0.118738],
+ met:[1,2,3,0.32844,1.1262,2,0.022772],
+ glo:[1,2,3,0.118015,0.280959,1.114634,0.008391],
+ glf:[1,2,3,0.056056,0.2375,0.793736,0.020094]};
+// Avfallstaxa 2027, helårshämtning lägenheter och verksamheter (4.3, 7.6, 7.7). '*' = alla storlekar.
+const I5=['Varannan vecka','Varje vecka','2 ggr / vecka','3 ggr / vecka','4 ggr / vecka'];
+const z=(ks,vs)=>Object.fromEntries(ks.map((k,i)=>[k,vs[i]]));
+const FORP4=['1 ggr / 4:e vecka','Varannan vecka','Varje vecka','2 ggr / vecka'],FORP3=FORP4.slice(0,3);
+const PRIS={
+ mat:{'140':z(I5,[615,1260,2750,4370,7090])},
+ rest:{'190':z(I5,[1010,2010,4250]),'370':z(I5,[1270,2530,5550,7460,19910]),'660':z(I5,[1680,3000,9020,13520,31540])},
+ tidn:{'190':z(FORP3,[1830,3660,7440]),'370':z(FORP3,[2170,4350,8690]),'660':z(FORP3,[2630,5380,10870])},
+ papp:{'*':z(FORP4,[0,0,1430,5850])},plast:{'*':z(FORP4,[0,0,1430,5850])},
+ met:{'*':z(FORP3,[0,357,715])},glo:{'*':z(FORP3,[0,715,2925])},glf:{'*':z(FORP3,[0,715,2925])}};
+// Nordiska symbolsystemets kategorifärger
+const C={mat:'#00a04b',rest:'#141414',papper:'#0082be',kartong:'#bea064',plast:'#961e82',metall:'#5a6e78',glas:'#1daf8e'};
+const FR=[
+ {k:'mat',n:'Matavfall',a:'Mat',c:C.mat,int:I5,sz:['140'],d:['Varannan vecka','140',1]},
+ {k:'rest',n:'Restavfall',a:'Rest',c:C.rest,int:I5,sz:['190','370','660'],d:['Varannan vecka','660',1]},
+ {k:'tidn',n:'Tidningar',a:'Tidn',c:C.papper,valfri:1,int:FORP3,sz:['190','370','660'],d:['Varannan vecka','370',1]},
+ {k:'papp',n:'Pappersförpackningar',a:'Papp',c:C.kartong,int:FORP4,sz:['190','240','370','660'],d:['Varannan vecka','660',1]},
+ {k:'plast',n:'Plastförpackningar',a:'Plast',c:C.plast,int:FORP4,sz:['190','240','370','660'],d:['Varannan vecka','660',1]},
+ {k:'met',n:'Metallförpackningar',a:'Metall',c:C.metall,int:FORP3,sz:['140','190','240','370'],d:['1 ggr / 4:e vecka','190',1]},
+ {k:'glo',n:'Ofärgade glasförpackningar',a:'Ofärgat',c:C.glas,int:FORP3,sz:['190','240','370'],d:['1 ggr / 4:e vecka','190',1]},
+ {k:'glf',n:'Färgade glasförpackningar',a:'Färgat',c:C.glas,int:FORP3,sz:['190','240','370'],d:['1 ggr / 4:e vecka','190',1]},
+ {k:'well',n:'Wellpapp',a:'Well',c:C.kartong,int:['3 ggr / vecka','2 ggr / vecka','Varje vecka','Varannan vecka','1 ggr / 4:e vecka'],sz:['Rullhäck','660'],d:['','Rullhäck',0]}];
+const SCEN={'Låg':'Kan användas när avfallsflödena uppskattas vara lägre än normalt, t.ex. studentbostäder.','Normal':'Lämpligt för de flesta flerbostadshus och bör användas som standardschablon.','Hög':'Kan användas när avfallsflödena är högre än genomsnittet, t.ex. lägenheter med många personer per hushåll.'};
+const CUSTC=['#e10f1e','#f0910a','#006432','#6b5b95'];
+const sym=(k,c)=>`<span class="sym" style="background:${c}"><svg viewBox="0 0 24 24"><use href="#ic-${k}"/></svg></span>`;
+
+let S;
+const fresh=()=>({namn:'',typ:'LGH',scen:'Normal',antal:20,ori:'lang',gang:1.5,extra:0,kg:'',gav:0,
+  fr:Object.fromEntries(FR.map(f=>[f.k,{on:!!f.d[2],i:f.d[0],s:f.d[1],o:'',cs:'',cn:''}])),cust:[],N:JSON.parse(JSON.stringify(N0))});
+try{S=JSON.parse(localStorage.getItem('avfrum-v3'))}catch(e){}
+if(!S||!S.fr)S=fresh();
+const save=()=>{try{localStorage.setItem('avfrum-v3',JSON.stringify(S))}catch(e){}};
+
+const col=()=>S.typ==='LGH'?COLS.indexOf('LGH '+S.scen):COLS.indexOf(S.typ);
+const opt=(arr,v)=>arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+const sizeLbl=s=>s==='Rullhäck'?'Rullhäck':s+' l';
+const optS=(arr,v,blank)=>(blank?`<option value="">–</option>`:'')+arr.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(sizeLbl(x))}</option>`).join('');
+const slot=s=>{const k=KARL[s];if(!k)return null;const big=k[0]>400&&s!=='Rullhäck';const kort=big&&S.ori==='kort';return{w:(kort?k[2]:k[1])+GAP,d:kort?k[1]:k[2],v:k[0]}};
+const pris=(k,s,i)=>{const p=PRIS[k];if(!p)return null;const t=p[s]||p['*'];return t&&t[i]!==undefined?t[i]:undefined};
+
+function calc(){
+  const c=col(),lgh=S.typ==='LGH',rows=[];
+  const on=k=>{const r=S.fr[k];return (k!=='tidn'||r.on)&&r.i&&r.s&&!(k==='well'&&lgh)};
+  for(const f of FR){
+    const r=S.fr[f.k];let rate;
+    if(f.k==='well')rate=lgh?0:(on('papp')?S.N.papp[c]*0.7:S.N.papp[c]);
+    else if(f.k==='papp'&&!lgh&&on('well'))rate=S.N.papp[c]*0.3;
+    else rate=S.N[f.k][c];
+    let wk=0,calcN=0,n=0;
+    if(on(f.k)){wk=rate*S.antal;calcN=wk/KARL[r.s][0]/(INT[r.i]/52);const e=Math.ceil(calcN-1e-9);n=e-calcN>0.9?e-1:e}
+    if(r.o!==''&&on(f.k))n=Math.max(0,Math.round(+r.o));
+    const sl=on(f.k)?slot(r.s):null;
+    const p=f.k==='well'?null:pris(f.k,r.s,r.i);
+    rows.push({f,r,active:on(f.k),wk,calcN,n,sl,len:sl?n*sl.w/1000:0,dis:f.k==='well'&&lgh,p,fee:on(f.k)&&p!=null?n*p:0,ej:on(f.k)&&p===undefined,per:on(f.k)?INT[r.i]:0});
+  }
+  S.cust.forEach((u,i)=>{const sl=slot(u.s);const n=Math.max(0,Math.round(+u.n||0));
+    rows.push({f:{k:'c'+i,ic:'cust',n:u.name||'Valfri fraktion',a:(u.name||'Valfri').slice(0,6),c:CUSTC[i%4]},custom:i,r:u,active:!!sl&&n>0,n:sl?n:0,sl,len:sl?n*sl.w/1000:0,fee:0,p:null,per:0})});
+  const bins=[];rows.forEach(r=>{if(r.sl&&r.active)for(let j=0;j<r.n;j++)bins.push({...r.sl,c:r.f.c,a:r.f.a,ic:r.f.ic||r.f.k,s:r.r.s,k:r.f.k})});
+  const tot=bins.reduce((a,b)=>a+b.w,0);let best=0,bd=1e18,acc=0;
+  for(let i=0;i<=bins.length;i++){const m=Math.max(acc,tot-acc);if(m<bd){bd=m;best=i}if(i<bins.length)acc+=bins[i].w}
+  const A=bins.slice(0,best),B=bins.slice(best);
+  const lenA=A.reduce((a,b)=>a+b.w,0),lenB=B.reduce((a,b)=>a+b.w,0);
+  const dA=Math.max(0,...A.map(b=>b.d)),dB=Math.max(0,...B.map(b=>b.d));
+  const ex=Math.max(0,+S.extra||0)*1000,g=Math.max(0,+S.gang||0)*1000;
+  const L=bins.length?Math.max(lenA,lenB)+ex:0,W=bins.length?dA+dB+g:0;
+  const G=tot/1000,any1000=rows.some(r=>r.active&&r.r.s==='1000');
+  const xL=G>0?G/2+(S.ori==='kort'?0.45:(1265+GAP)/2000)+ex/1000:0;
+  const xW=S.ori==='kort'?2*1.265+g/1000:(any1000?2*1.09:2*0.811)+g/1000;
+  // kostnad
+  const fast=lgh?645*S.antal:1120;
+  const hamt=rows.reduce((a,r)=>a+r.fee,0);
+  const kgAuto=lgh?333*S.antal:0,kg=S.kg===''?kgAuto:Math.max(0,+S.kg||0);
+  const vikt=on('rest')?kg*2.4:0;
+  const gav=Math.max(0,+S.gav||0);const tillf=rows.reduce((a,r)=>a+(r.p!=null&&r.active?r.n*r.per:0),0);
+  const gfee=gav>10?tillf*Math.max(35,5*(gav-10)):0;
+  return{rows,A,B,L,W,g,ex,tot:G,nBins:bins.length,xL,xW,fast,hamt,kg,kgAuto,vikt,gfee,sum:fast+hamt+vikt+gfee};
+}
+
+function renderInputs(){for(const k of ['namn','typ','scen','antal','ori','gang','extra','kg','gav'])$(k).value=S[k]}
+const feeCell=r=>{if(!r.active)return '–';if(r.f.k==='well')return '<span class="small mut">Ingår ej i taxan</span>';if(r.custom!==undefined)return '<span class="small mut">–</span>';if(r.ej)return '<span class="tag">Erbjuds ej</span>';return r.p===0?'0':Math.round(r.fee).toLocaleString('sv-SE')};
+function renderTable(R){
+  $('tab').tBodies[0].innerHTML=R.rows.map(r=>{
+    if(r.custom!==undefined){const u=r.r;return `<tr data-c="${r.custom}"><td></td><td><div class="fn">${sym('cust',r.f.c)}<input data-cu="name" value="${esc(u.name||'')}" placeholder="Namn på fraktion" aria-label="Namn på valfri fraktion"></div></td><td class="mut small">Ange antal själv</td><td><select data-cu="s" aria-label="Kärlvolym">${optS(Object.keys(KARL),u.s,true)}</select></td><td class="n">–</td><td class="n">–</td><td class="n"><b>${r.n}</b></td><td><input class="cnt" data-cu="n" type="number" min="0" step="1" value="${esc(u.n||'')}" aria-label="Antal kärl"> <button class="ghost" data-del="${r.custom}" type="button">Ta bort</button></td><td class="n">${fmt(r.len)}</td><td class="n">${feeCell(r)}</td></tr>`}
+    const f=r.f,x=r.r,off=(f.valfri&&!x.on)||r.dis;
+    return `<tr class="${off?'off':''}" data-k="${f.k}"><td>${f.valfri?`<input type="checkbox" data-x="on" ${x.on?'checked':''} aria-label="Samla in tidningar">`:''}</td>
+    <td><div class="fn">${sym(f.k,f.c)}<span>${esc(f.n)}${f.k==='glf'?'<span class="small mut" style="display:block">Randigt kärl i skissen</span>':''}${r.dis?'<span class="small mut" style="display:block">Ej för lägenheter</span>':''}</span></div></td>
+    <td><select data-x="i" aria-label="Hämtningsintervall ${esc(f.n)}" ${off?'tabindex="-1"':''}>${f.k==='well'?'<option value="">Ingen</option>':''}${opt(f.int,x.i)}</select></td>
+    <td><select data-x="s" aria-label="Kärlvolym ${esc(f.n)}" ${off?'tabindex="-1"':''}>${optS(f.sz,x.s)}</select></td>
+    <td class="n">${r.active?fmt(r.wk,0):'–'}</td><td class="n">${r.active?fmt(r.calcN,2):'–'}</td><td class="n"><b>${r.active?r.n:'–'}</b></td>
+    <td><input class="cnt" data-x="o" type="number" min="0" step="1" value="${esc(x.o)}" placeholder="auto" aria-label="Eget antal ${esc(f.n)}" ${off?'tabindex="-1"':''}></td><td class="n">${r.active?fmt(r.len):'–'}</td><td class="n">${feeCell(r)}</td></tr>`}).join('');
+  foot(R);
+}
+const foot=R=>{$('tab').tFoot.innerHTML=`<tr><td></td><td colspan="5">Summa</td><td class="n">${R.nBins}</td><td></td><td class="n">${fmt(R.tot)}</td><td class="n">${Math.round(R.hamt).toLocaleString('sv-SE')}</td></tr>`};
+function renderCmp(R){
+  const list=R.rows.filter(r=>r.custom===undefined&&!r.dis);let sumN=0,sumC=0;
+  $('cmp').tBodies[0].innerHTML=list.map(r=>{const x=r.r,cn=Math.max(0,Math.round(+x.cn||0));sumN+=cn;sumC+=r.active?r.n:0;const d=(r.active?r.n:0)-cn;
+    return `<tr data-k="${r.f.k}"><td><div class="fn">${sym(r.f.k,r.f.c)}${esc(r.f.n)}</div></td><td><select data-x="cs" aria-label="Nuvarande kärlstorlek">${optS(Object.keys(KARL),x.cs,true)}</select></td><td><input class="cnt" data-x="cn" type="number" min="0" step="1" value="${esc(x.cn)}" aria-label="Nuvarande antal"></td><td class="n">${r.active?r.n:0}</td><td class="n">${x.cn===''?'–':(d>0?'+':'')+d}</td></tr>`}).join('');
+  const curLen=list.reduce((a,r)=>{const s=slot(r.r.cs);return a+(s?Math.max(0,Math.round(+r.r.cn||0))*s.w/1000:0)},0);
+  $('cmp').tFoot.innerHTML=`<tr><td colspan="2">Summa</td><td>${sumN} kärl, ${fmt(curLen)} m</td><td class="n">${sumC}</td><td class="n">${sumN?((sumC-sumN>0?'+':'')+(sumC-sumN)):'–'}</td></tr>`;
+}
+function renderNyck(){
+  const c=col();
+  $('nyck').tHead.innerHTML=`<tr><th>Fraktion</th><th class="n">Liter per ${esc(UNIT[S.typ][1])} och vecka</th><th class="n">Standard</th></tr>`;
+  $('nyck').tBodies[0].innerHTML=FR.filter(f=>f.k!=='well').map(f=>`<tr><td>${esc(f.n)}${f.k==='papp'&&S.typ!=='LGH'?' <span class="small mut">(inkl. wellpapp)</span>':''}</td><td class="n"><input data-n="${f.k}" type="number" step="any" min="0" value="${+S.N[f.k][c].toFixed(4)}" style="max-width:130px;text-align:right" aria-label="Nyckeltal ${esc(f.n)}"></td><td class="n mut">${fmt(N0[f.k][c],S.typ==='KONTOR'?3:2)}</td></tr>`).join('');
+  $('karl').tBodies[0].innerHTML=Object.entries(KARL).map(([k,v])=>`<tr><td>${esc(sizeLbl(k))}</td><td class="n">${v[0]}</td><td class="n">${v[1]}</td><td class="n">${v[2]}</td><td class="n">${v[3]}</td></tr>`).join('');
+}
+function renderCost(R){
+  const lgh=S.typ==='LGH';
+  $('kgTxt').textContent=lgh?`Lämnas tomt används taxans exempel, 333 kg per lägenhet (${R.kgAuto.toLocaleString('sv-SE')} kg).`:'Ange uppskattad mängd för att få med viktavgiften.';
+  $('kg').placeholder=lgh?String(R.kgAuto):'Uppskattad mängd';
+  const rows=[[lgh?`Fast avgift (${S.antal} × 645 kr)`:'Fast avgift, verksamhet',R.fast],['Hämtningsavgift, kärl',R.hamt],[`Viktavgift (${Math.round(R.kg).toLocaleString('sv-SE')} kg × 2,40 kr)`,R.vikt]];
+  if(R.gfee>0)rows.push([`Gångavstånd (${S.gav} m)`,R.gfee]);
+  $('kost').tBodies[0].innerHTML=rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${kr(b)}</td></tr>`).join('')+`<tr class="tot"><td>Summa per år</td><td>${kr(R.sum)}</td></tr>`+(lgh&&S.antal>0?`<tr><td class="mut">Per lägenhet och år</td><td class="mut">${kr(R.sum/S.antal)}</td></tr>`:'');
+}
+function renderRes(R){
+  $('res').innerHTML=`<div class="big"><b>${fmt(R.L*R.W/1e6,1)} m²</b><span>Yta, innermått</span></div><div><b>${fmt(R.L/1000)} m</b><span>Längd</span></div><div><b>${fmt(R.W/1000)} m</b><span>Bredd</span></div><div><b>${R.nBins}</b><span>Kärl totalt</span></div><div><b>${Math.round(R.sum/1000).toLocaleString('sv-SE')} tkr</b><span>Årskostnad enligt taxa</span></div>`;
+  $('legend').innerHTML=R.rows.filter(r=>r.active&&r.n>0).map(r=>`<span>${sym(r.f.ic||r.f.k,r.f.c)}${esc(r.f.n)}: ${r.n} × ${esc(sizeLbl(r.r.s))}</span>`).join('');
+  const w=[],m=k=>R.rows.find(r=>r.f.k===k);
+  if(R.L>20000)w.push('Avfallsutrymmet blir över 20 meter långt, vilket kan vara orimligt stort. Överväg flera avfallsutrymmen eller tätare tömning.');
+  if(['met','glo','glf'].some(k=>!m(k).active||m(k).n===0))w.push('Metall eller glas saknar kärl. Överväg insamlingslösningar för samtliga fraktioner.');
+  const ej=R.rows.filter(r=>r.ej).map(r=>`${r.f.n} (${sizeLbl(r.r.s)}, ${r.r.i.toLowerCase()})`);
+  if(ej.length)w.push('Taxan erbjuder inte: '+ej.join(', ')+'. Välj ett annat intervall eller en annan kärlstorlek.');
+  if(S.antal>0&&R.nBins===0)w.push('Inga kärl är valda ännu. Välj kärl i tabellen nedan.');
+  $('warns').innerHTML=w.map(t=>`<p class="warn">${esc(t)}</p>`).join('');
+  $('excel').textContent=R.nBins?`Excelmodellens schablon ger ${fmt(R.xL)} × ${fmt(R.xW)} m (${fmt(R.xL*R.xW,1)} m²). Skissen bygger på faktisk uppställning av kärlen.`:'';
+}
+
+let R;const plan=$('plan');
+function draw(){
+  if(!R)return;
+  const Wp=plan.clientWidth,Hp=plan.clientHeight;
+  if(!R.nBins){plan.innerHTML=`<text x="${Wp/2}" y="${Hp/2}" text-anchor="middle" fill="var(--mut)" font-size="15">Skissen visas när minst ett kärl är valt</text>`;return}
+  const narrow=Wp<520,mL=narrow?30:56,mR=narrow?44:70,mT=22,mB=50;
+  const sc=Math.min((Wp-mL-mR)/R.L,(Hp-mT-mB)/R.W);
+  const rw=R.L*sc,rh=R.W*sc,x0=mL+((Wp-mL-mR)-rw)/2,y0=mT+((Hp-mT-mB)-rh)/2,wall=Math.max(4,Math.min(10,150*sc));
+  let s=`<defs><pattern id="glfp" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="7" fill="#0b5e4b" fill-opacity=".45"/></pattern><pattern id="hat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--line)" stroke-width="3"/></pattern></defs>`;
+  s+=`<rect x="${x0-wall}" y="${y0-wall}" width="${rw+2*wall}" height="${rh+2*wall}" fill="var(--ink)"/><rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" fill="var(--panel)"/>`;
+  if(R.ex>0)s+=`<rect x="${x0+rw-R.ex*sc}" y="${y0}" width="${R.ex*sc}" height="${rh}" fill="url(#hat)"/>${R.ex*sc>60?`<text x="${x0+rw-R.ex*sc/2}" y="${y0+rh/2+4}" text-anchor="middle" font-size="12" fill="var(--mut)">Extra yta</text>`:''}`;
+  const bin=(b,x,top)=>{const bw=(b.w-GAP)*sc,bd=b.d*sc,y=top?y0:y0+rh-bd,cx=x+GAP/2*sc,lid=Math.max(2,bd*.12);
+    let t=`<rect x="${cx}" y="${y}" width="${bw}" height="${bd}" rx="${Math.min(6,bw/6)}" fill="${b.c}" stroke="rgba(0,0,0,.4)"/>`;
+    if(b.k==='glf')t+=`<rect x="${cx}" y="${y}" width="${bw}" height="${bd}" rx="${Math.min(6,bw/6)}" fill="url(#glfp)"/>`;
+    t+=`<rect x="${cx}" y="${top?y:y+bd-lid}" width="${bw}" height="${lid}" fill="rgba(0,0,0,.25)"/>`;
+    const inner=bd-lid,ix=cx,iy=top?y+lid:y,icon=Math.min(bw*.7,inner*.58,40);
+    if(icon>=9){const hasTxt=bw>=26&&inner>icon+16;const fs=Math.min(11,bw/3.6);const block=icon+(hasTxt?fs+4:0);const ty=iy+(inner-block)/2;
+      t+=`<use href="#ic-${b.ic}" x="${ix+(bw-icon)/2}" y="${ty}" width="${icon}" height="${icon}"/>`;
+      if(hasTxt)t+=`<text x="${ix+bw/2}" y="${ty+icon+fs+1}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">${esc(b.s==='Rullhäck'?'RH':(b.k==='glo'||b.k==='glf')&&bw>=44?b.a:b.s)}</text>`}
+    return t};
+  let x=x0;for(const b of R.A){s+=bin(b,x,true);x+=b.w*sc}
+  x=x0;for(const b of R.B){s+=bin(b,x,false);x+=b.w*sc}
+  const gy=y0+(R.A.length?Math.max(...R.A.map(b=>b.d)):0)*sc,gh=R.g*sc;
+  s+=`<line x1="${x0+8}" y1="${gy+gh/2}" x2="${x0+rw-8}" y2="${gy+gh/2}" stroke="var(--line)" stroke-dasharray="6 6"/>`;
+  if(gh>16)s+=`<rect x="${x0+rw/2-62}" y="${gy+gh/2-11}" width="124" height="22" fill="var(--panel)"/><text x="${x0+rw/2}" y="${gy+gh/2+5}" text-anchor="middle" font-size="13" fill="var(--mut)">Gång ${fmt(R.g/1000,1)} m</text>`;
+  const dw=Math.min(gh*.9,1000*sc),dy=gy+(gh-dw)/2;
+  s+=`<rect x="${x0-wall-1}" y="${dy}" width="${wall+2}" height="${dw}" fill="var(--panel)"/><line x1="${x0}" y1="${dy}" x2="${x0+dw}" y2="${dy}" stroke="var(--acc)" stroke-width="2"/><path d="M${x0+dw} ${dy} A${dw} ${dw} 0 0 1 ${x0} ${dy+dw}" fill="none" stroke="var(--acc)" stroke-dasharray="3 3"/>`;
+  if(!narrow)s+=`<text x="${x0-wall-8}" y="${dy+dw/2+4}" text-anchor="end" font-size="12" fill="var(--acc)">Dörr</text>`;
+  const dimY=y0+rh+wall+22,dimX=x0+rw+wall+20;
+  s+=`<g stroke="var(--ink)" stroke-width="1"><line x1="${x0}" y1="${dimY}" x2="${x0+rw}" y2="${dimY}"/><line x1="${x0}" y1="${dimY-6}" x2="${x0}" y2="${dimY+6}"/><line x1="${x0+rw}" y1="${dimY-6}" x2="${x0+rw}" y2="${dimY+6}"/><line x1="${dimX}" y1="${y0}" x2="${dimX}" y2="${y0+rh}"/><line x1="${dimX-6}" y1="${y0}" x2="${dimX+6}" y2="${y0}"/><line x1="${dimX-6}" y1="${y0+rh}" x2="${dimX+6}" y2="${y0+rh}"/></g>`;
+  s+=`<rect x="${x0+rw/2-48}" y="${dimY-10}" width="96" height="20" fill="var(--floor)"/><text x="${x0+rw/2}" y="${dimY+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${fmt(R.L/1000)} m</text>`;
+  s+=`<text transform="translate(${dimX+16} ${y0+rh/2}) rotate(-90)" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${fmt(R.W/1000)} m</text>`;
+  plan.innerHTML=s;
+}
+const ro=new ResizeObserver(draw);ro.observe(plan);
+
+function all(){
+  R=calc();$('antalLbl').textContent=UNIT[S.typ][0];
+  $('scenWrap').style.display=S.typ==='LGH'?'':'none';$('scenTxt').textContent=SCEN[S.scen];
+  renderTable(R);renderCmp(R);renderRes(R);renderCost(R);renderNyck();draw();save();
+}
+function soft(){R=calc();renderRes(R);renderCost(R);draw();save();
+  const tr=$('tab').tBodies[0].rows;R.rows.forEach((r,i)=>{const c=tr[i]?.cells;if(!c)return;
+    if(r.custom===undefined){c[4].textContent=r.active?fmt(r.wk,0):'–';c[5].textContent=r.active?fmt(r.calcN,2):'–';c[6].innerHTML=`<b>${r.active?r.n:'–'}</b>`}else c[6].innerHTML=`<b>${r.n}</b>`;
+    c[8].textContent=r.active?fmt(r.len):'–';c[9].innerHTML=feeCell(r)});foot(R)}
+
+$('inp').addEventListener('input',e=>{const t=e.target,id=t.id;
+  if(id==='namn'){S.namn=t.value;save();return}
+  if(id==='antal')S.antal=Math.max(0,+t.value||0);else if(id==='gang'||id==='extra')S[id]=t.value===''?0:+t.value;else S[id]=t.value;
+  (id==='typ'||id==='scen')?all():soft()});
+$('kinp').addEventListener('input',e=>{const t=e.target;S[t.id]=t.id==='kg'?t.value:(+t.value||0);soft()});
+$('tab').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr');if(!tr)return;
+  if(t.dataset.x==='on'){S.fr[tr.dataset.k].on=t.checked;all();return}
+  if(t.dataset.x&&t.dataset.x!=='o'){S.fr[tr.dataset.k][t.dataset.x]=t.value;all()}
+  if(t.dataset.cu==='s'){S.cust[+tr.dataset.c].s=t.value;all()}});
+$('tab').addEventListener('input',e=>{const t=e.target,tr=t.closest('tr');if(!tr)return;
+  if(t.dataset.x==='o'){S.fr[tr.dataset.k].o=t.value;soft()}
+  if(t.dataset.cu&&t.tagName==='INPUT'){S.cust[+tr.dataset.c][t.dataset.cu]=t.value;soft()}});
+$('tab').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){S.cust.splice(+d,1);all()}});
+$('addCustom').onclick=()=>{if(S.cust.length>=4)return;S.cust.push({name:'',s:'240',n:'1'});all()};
+$('cmp').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr');if(tr&&t.dataset.x){S.fr[tr.dataset.k][t.dataset.x]=t.value;all();$('cmpBox').open=true}});
+$('nyck').addEventListener('change',e=>{const k=e.target.dataset.n;if(k){S.N[k][col()]=Math.max(0,+e.target.value||0);all()}});
+$('resetN').onclick=()=>{S.N=JSON.parse(JSON.stringify(N0));all()};
+$('reset').onclick=()=>{S=fresh();renderInputs();all()};
+$('copy').onclick=async()=>{
+  const L=[`Dimensionering av avfallsutrymme${S.namn?' – '+S.namn:''}`,`${TYPES[S.typ]}${S.typ==='LGH'?' ('+S.scen+')':''}, ${S.antal} ${UNIT[S.typ][1]}`,''];
+  R.rows.filter(r=>r.active&&r.n>0).forEach(r=>L.push(`${r.f.n}: ${r.n} × ${sizeLbl(r.r.s)}${r.r.i?', '+r.r.i.toLowerCase():''}`));
+  L.push('',`Kärl totalt: ${R.nBins}`,`Längd: ${fmt(R.L/1000)} m, bredd: ${fmt(R.W/1000)} m (gång ${fmt(R.g/1000,1)} m)`,`Yta (innermått): ${fmt(R.L*R.W/1e6,1)} m²`,`Kärl större än 400 l: ${S.ori==='kort'?'kortsidan':'långsidan'} mot väggen`,'',`Årskostnad enligt avfallstaxa 2027: ${kr(R.sum)} (fast ${kr(R.fast)}, hämtning ${kr(R.hamt)}, vikt ${kr(R.vikt)}${R.gfee?', gångavstånd '+kr(R.gfee):''})`);
+  try{await navigator.clipboard.writeText(L.join('\n'));$('copyMsg').textContent='Kopierat.'}catch(err){$('copyMsg').textContent='Kopieringen tilläts inte i den här vyn.'}};
+renderInputs();all();
+}
+</script>
+</body>
+</html>
