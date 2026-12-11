@@ -919,9 +919,12 @@ function build3d(){
   FILL.well=FILL.papp;
   const fill=(rec,grp,k,iw,id,yb,yt,zc)=>{const F=FILL[k]||FILL.rest,lv=yb+(yt-yb)*rnd(.45,.72);
     const mk=(geo,mat,x,y,z,s,r)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(...s);m.rotation.set(...r);m.receiveShadow=true;m.userData.rec=rec;grp.add(m);return m};
-    mk(boxG,M(F[0],{roughness:.9}),0,(yb+lv)/2,zc,[iw,lv-yb,id],[0,0,0]);
-    const n=Math.max(6,Math.min(28,Math.round(iw*id*80)));
-    for(let i=0;i<n;i++){const[g,m,sx,sy,sz,lift,rx,rz]=F[1](),obj=g===botG||g===canG,f=obj?1:Math.min(1,iw*.45/sx,id*.45/sz),half=g===botG?.135:g===canG?.06:Math.max(sx,sz)*f/2;
+    mk(boxG,M(F[0],{roughness:.9}),0,(yb+lv)/2,zc,[iw-.006,lv-yb,id-.006],[0,0,0]);
+    const n=Math.max(6,Math.min(28,Math.round(iw*id*80))),room=Math.min(iw,id)/2-.012;
+    // största vågräta utbredning från mitten, oavsett hur föremålet vrids: säckarna är klot med radie 1 (plus ojämnhet),
+    // lådorna kan stå diagonalt och flaskor och burkar ligger ned. Därmed hamnar inget utanför kärlets innerväggar.
+    const ext=(g,sx,sy,sz)=>g===bagG?1.22*Math.max(sx,sz):g===boxG?Math.hypot(sx,sz)/2+sy*.15:g===botG?.14:.067;
+    for(let i=0;i<n;i++){const[g,m,sx,sy,sz,lift,rx,rz]=F[1](),obj=g===botG||g===canG,e0=ext(g,sx,sy,sz),f=obj?1:Math.min(1,room*.85/e0),half=e0*f+.012;
       mk(g,m,rnd(-1,1)*Math.max(0,iw/2-half),lv+(obj?(g===botG?.036:.033):sy*f*lift),zc+rnd(-1,1)*Math.max(0,id/2-half),[sx*f,sy*f,sz*f],[rx,rnd(0,6.3),rz])}};
   const bin=(b,xs,side)=>{
     const k=KARL[b.s],bw=(b.w-GAP)/1000,bd=b.d/1000,bh=k[3]/1000,cx=xs+b.w/2000,cz=side?W-bd/2:bd/2;
