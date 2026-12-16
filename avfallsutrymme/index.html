@@ -569,6 +569,8 @@ const loadLibs=()=>libP||(libP=(async()=>{
     if(!(f.includes('Composer')&&THREE.EffectComposer))await loadScript(JS3+f)}catch(e){V.noPost=true}
 })().catch(e=>{libP=null;throw e}));
 const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+// ritar i valfria mått men på en duk i tvåpotensmått, eftersom vissa grafikkort annars ritar texturen svart
+const cvP=(w,h,f)=>{const p=n=>2**Math.ceil(Math.log2(n)),W=p(w),H=p(h);return cv(W,H,g=>{g.setTransform(W/w,0,0,H/h,0,0);f(g,w,h)})};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const lin=h=>new THREE.Color(h).convertSRGBToLinear();
 const icImg={};
@@ -617,7 +619,7 @@ const TX={
     for(let i=0;i<3000;i++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.05)';g.fillRect(rnd(0,w),rnd(0,h),1.5,1.5)}
     g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=3;g.strokeRect(18,18,w-36,h*.42);g.strokeRect(18,h*.48,w-36,h*.38);
     const gr=g.createLinearGradient(0,h*.9,0,h);gr.addColorStop(0,'#c9cdd0');gr.addColorStop(1,'#8f9498');g.fillStyle=gr;g.fillRect(0,h*.9,w,h*.1)}),
-  exit:()=>cv(256,112,(g,w,h)=>{g.fillStyle='#0f8a44';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`700 38px ${FONT}`;g.textAlign='center';g.textBaseline='middle';
+  exit:()=>cvP(256,112,(g,w,h)=>{g.fillStyle='#0f8a44';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`700 38px ${FONT}`;g.textAlign='center';g.textBaseline='middle';
     g.fillText('UTGÅNG',w/2+22,h/2+2);g.beginPath();g.moveTo(22,h/2);g.lineTo(50,h/2-20);g.lineTo(50,h/2-8);g.lineTo(70,h/2-8);g.lineTo(70,h/2+8);g.lineTo(50,h/2+8);g.lineTo(50,h/2+20);g.closePath();g.fill()}),
   facade:()=>cv(512,256,(g,w,h)=>{g.fillStyle='#9a5a43';g.fillRect(0,0,w,h);
     for(let y=0;y<h;y+=8)for(let x=(y/8%2)*12;x<w;x+=24){const l=rnd(-14,14);g.fillStyle=`rgb(${150+l|0},${86+l*.6|0},${64+l*.4|0})`;g.fillRect(x+1,y+1,22,6)}
@@ -642,7 +644,7 @@ const TX={
 
 function faceTex(b,w,h){
   const T=THREE,cw=256,ch=Math.max(96,Math.min(640,Math.round(cw*h/w)));
-  const paint=(g,img)=>{g.setTransform(1,0,0,512/ch,0,0);g.fillStyle=b.c;g.fillRect(0,0,cw,ch);
+  const paint=(g,img)=>{g.setTransform(1,0,0,512/ch,0,0);g.fillStyle=b.k==='rest'?'#2e3033':b.c;g.fillRect(0,0,cw,ch);
     const sh=g.createLinearGradient(0,0,cw,0);sh.addColorStop(0,'rgba(0,0,0,.18)');sh.addColorStop(.12,'rgba(0,0,0,0)');sh.addColorStop(.88,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.18)');g.fillStyle=sh;g.fillRect(0,0,cw,ch);
     if(b.k==='glf'){g.save();g.globalAlpha=.45;g.fillStyle='#0b5e4b';for(let x=-ch;x<cw;x+=28){g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x+12+ch,ch);g.lineTo(x+ch,ch);g.fill()}g.restore()}
     g.fillStyle='rgba(255,255,255,.06)';for(let y=ch*.08;y<ch;y+=ch*.11)g.fillRect(8,y,cw-16,2);
@@ -656,7 +658,7 @@ function faceTex(b,w,h){
   const c=cv(cw,512,g=>paint(g,null)),t=mkTex(c);t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
   iconImg(b.ic).then(img=>{paint(c.getContext('2d'),img);t.needsUpdate=true});
   return t}
-function signTex(b){const c=cv(340,200,g=>g.fillRect(0,0,1,1)),t=mkTex(c);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
+function signTex(b){const c=cvP(340,200,g=>g.fillRect(0,0,1,1)),t=mkTex(c);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
   const paint=img=>{const g=c.getContext('2d');g.fillStyle='#fbfaf7';g.fillRect(0,0,340,200);g.fillStyle=b.c;g.fillRect(10,10,320,180);
     if(b.k==='glf'){g.fillStyle='rgba(11,94,75,.4)';for(let x=-200;x<340;x+=26){g.beginPath();g.moveTo(x,10);g.lineTo(x+11,10);g.lineTo(x+191,190);g.lineTo(x+180,190);g.fill()}}
     if(img)g.drawImage(img,24,40,120,120);g.fillStyle='#fff';g.textBaseline='middle';
@@ -708,8 +710,16 @@ const TM={uniforms:{tDiffuse:{value:null},exposure:{value:1}},
   vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
   void main(){vec3 c=aces(texture2D(tDiffuse,vUv).rgb*exposure*.8);c=pow(c,vec3(1./2.2));vec2 q=vUv-.5;c*=1.-dot(q,q)*.45;gl_FragColor=vec4(c,1.);}`};
 
+/* Svarta ytor: om ytans lutning inte går att räkna ut (0/0) ritar vissa grafikkort hela ytan svart.
+   Då används ytans vanliga normal i stället, och ett ogiltigt ljusvärde ersätts med föremålets egen färg. */
+function tryggaSkuggor(){const C=THREE.ShaderChunk,L=THREE.ShaderLib;if(C.trygg)return;C.trygg='';
+  const a='return normalize( abs( fDet ) * surf_norm - vGrad );',b='gl_FragColor = vec4( outgoingLight, diffuseColor.a );';
+  C.bumpmap_pars_fragment=C.bumpmap_pars_fragment.replace(a,'vec3 pn = abs( fDet ) * surf_norm - vGrad; float pl = dot( pn, pn ); return pl > 1e-24 ? pn * inversesqrt( pl ) : surf_norm;');
+  L.standard.fragmentShader=L.standard.fragmentShader.replace(b,'if ( !( outgoingLight.r >= 0. && outgoingLight.g >= 0. && outgoingLight.b >= 0. ) ) outgoingLight = diffuseColor.rgb * .4;\n\t'+b)}
+// blank metall blir svart utan omgivning att spegla, därför hålls metallvärdet lågt
+const MET=.25,metOk=o=>{if(o.metalness>MET)o.metalness=MET;return o};
 function initGL(){
-  const T=THREE;
+  const T=THREE;tryggaSkuggor();
   V.ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   V.ren.shadowMap.enabled=true;V.ren.shadowMap.type=T.PCFSoftShadowMap;
   $('v3c').appendChild(V.ren.domElement);
@@ -748,7 +758,7 @@ function build3d(){
   V.tex.forEach(t=>t.dispose());V.tex=[];
   const sc=V.scene=new T.Scene();V.winM=[];V.tomte=null;V.lampM=new T.MeshBasicMaterial({color:new T.Color(2,2,2)});
   const L=R.L/1000,W=R.W/1000,H=TAK,ex=R.ex/1000,g=R.g/1000;V.L=L;V.W=W;V.boxes=[];V.pick=[];V.lids=[];V.lampPos=[];V.lamps=[];V.fix=[];
-  const std=o=>new T.MeshStandardMaterial(Object.assign({roughness:.85,metalness:0},o));
+  const std=o=>new T.MeshStandardMaterial(metOk(Object.assign({roughness:.85,metalness:0},o)));
   const add=(geo,mat,x,y,z,parent=sc,cast=true)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m};
   const rectG=(w,h)=>{const s=new T.Shape();s.moveTo(0,0);s.lineTo(w,0);s.lineTo(w,h);s.lineTo(0,h);s.closePath();return new T.ShapeGeometry(s)};
 
@@ -861,7 +871,7 @@ function build3d(){
   fxo(add(new T.BoxGeometry(rl0,.028,dw+.06),rvM,rxc,DH+.016,dc));fxo(add(new T.BoxGeometry(TT+.08,.012,dw),steel,-TT/2-.02,.006,dc,sc,false));
   const cw=dw+.9,rl=Math.hypot(.85,.52),ra=Math.atan2(-.85,.52);fxo(add(new T.BoxGeometry(.9,.07,cw),darkM,-TT-.45,DH+.45,dc));
   for(const s of[-1,1])fxo(add(new T.CylinderGeometry(.012,.012,rl,6),steel,-TT-.425,DH+.74,dc+s*(cw/2-.08))).rotation.z=ra;
-  const sgT=mkTex(cv(512,96,(g,w,h)=>{g.fillStyle='#1f5e3b';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`700 54px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText('MILJÖRUM',w/2,h/2+3)}));sgT.wrapS=sgT.wrapT=T.ClampToEdgeWrapping;
+  const sgT=mkTex(cvP(512,96,(g,w,h)=>{g.fillStyle='#1f5e3b';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`700 54px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText('MILJÖRUM',w/2,h/2+3)}));sgT.wrapS=sgT.wrapT=T.ClampToEdgeWrapping;
   const sgW=Math.min(cw-.2,.95);fxo(add(new T.PlaneGeometry(sgW,sgW*96/512),std({map:sgT,roughness:.5}),-TT-.905,DH+.45,dc,sc,false)).rotation.y=-Math.PI/2;
   V.extLampM=new T.MeshBasicMaterial({color:new T.Color(1,1,1)});
   fxo(add(new T.BoxGeometry(.09,.13,.24),darkM,-TT-.045,DH+.2,dc,sc,false));fxo(add(new T.BoxGeometry(.012,.09,.2),V.extLampM,-TT-.092,DH+.2,dc,sc,false));
@@ -956,7 +966,7 @@ function build3d(){
   const boxG=new T.BoxGeometry(1,1,1),canG=new T.CylinderGeometry(.033,.033,.115,12);
   const bagG=(()=>{const g=new T.IcosahedronGeometry(1,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),s=1+.14*Math.sin(x*5.1+y*3.7)*Math.cos(z*4.3+x*2.1)+.07*Math.sin(y*9.3+z*7.1);p.setXYZ(i,x*s,y*s,z*s)}g.computeVertexNormals();return g})();
   const botG=new T.LatheGeometry([[0,0],[.034,0],[.036,.012],[.036,.17],[.028,.205],[.014,.23],[.014,.27],[0,.27]].map(([a,b])=>new T.Vector2(a,b)),12);botG.translate(0,-.135,0);
-  const M=(c,o)=>std(Object.assign({color:lin(c)},o));
+  const M=(c,o)=>std(Object.assign({color:lin(c),emissive:lin(c),emissiveIntensity:.16},o));
   const bagM=['#1c1d20','#2a2b2f','#3a3c41','#d8d8d4'].map(c=>M(c,{roughness:.45})),paperM=['#a5794b','#8f6a42','#b48b5c'].map(c=>M(c,{roughness:.9})),
     cardM=['#b28859','#c49d6d','#9c7547','#e6e0d2'].map(c=>M(c,{roughness:.9})),newsM=['#dedbd3','#cfccc3','#e8e6e0'].map(c=>M(c,{roughness:.95})),
     plM=['#f2f2f0','#d43c35','#2f74c8','#f2c230','#e8e8e8'].map(c=>M(c,{roughness:.4})),canM=['#b9bec2','#c0392b','#2b5fa6','#d7b13a'].map(c=>M(c,{roughness:.3,metalness:.8})),
@@ -982,7 +992,7 @@ function build3d(){
   const bin=(b,xs,side)=>{
     const k=KARL[b.s],bw=(b.w-GAP)/1000,bd=b.d/1000,bh=k[3]/1000,cx=xs+b.w/2000,cz=side?W-bd/2:bd/2;
     const grp=new T.Group();grp.position.set(cx,0,cz);if(side)grp.rotation.y=Math.PI;sc.add(grp);
-    const col=lin(b.c),dark=col.clone().multiplyScalar(.7),rec={b,lid:null,open:false,a:0,was:false};
+    const col=lin(b.k==='rest'?'#2e3033':b.c),dark=col.clone().multiplyScalar(.7),rec={b,lid:null,open:false,a:0,was:false};
     const sh=add(new T.PlaneGeometry(bw*1.3,bd*1.3),new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false}),0,.003,0,grp,false);sh.rotation.x=-Math.PI/2;
     if(b.s==='Rullhäck'){
       const m=add(new T.BoxGeometry(bw,bh,bd),std({color:col,transparent:true,opacity:.25,depthWrite:false}),0,bh/2,0,grp,false);
@@ -1235,7 +1245,7 @@ const IT={
   // julavfall, används bara med jultema (fjärde fältet)
   klapp:['Julklappspapper','papp',[['påse','#b3261c',.1,.075,.09,0,0,0],['påse','#d9a83a',.05,.05,.05,.06,.035,.03]],1],
   snore:['Presentsnöre','rest',[['ring','#c9962c',.16,.16,.12,0,0,0,Math.PI/2],['ring','#c9962c',.12,.13,.12,.02,.01,0,Math.PI/2,0,2.6],['ring','#c9962c',.1,.1,.12,-.03,.02,.02,1.2,0,4]],1],
-  kula:['Trasig julgranskula','rest',[['klot','#b3261c',.12,.12,.12,0,0,0,0,0,0,{me:1}],['rör','#cfa64a',.035,.025,.035,0,.065,0,0,0,0,{me:1}],['låda','#1a1310',.05,.04,.02,.03,-.01,.052,0,.5,.6]],1],
+  kula:['Trasig julgranskula','rest',[['klot','#b3261c',.12,.12,.12,0,0,0,0,0,0,{me:1}],['rör','#cfa64a',.035,.025,.035,0,.065,0,0,0,0,{me:1}],['låda','#d9d6cf',.05,.04,.02,.03,-.01,.052,0,.5,.6]],1],
   julkort:['Julkort','rest',[['låda','#f4efe2',.15,.006,.2,0,0,0,0,0,0,{tx:'GOD JUL',fg:'#a3241b'}]],1],
   clem:['Clementinskal','mat',[0,1,2,3].map(i=>['klot','#ee8417',.075,.022,.05,Math.cos(i*1.57)*.045,.01,Math.sin(i*1.57)*.045,0,-i*1.57,.35]),1],
   pepp:['Trasig pepparkaka','mat',[['klot','#8a4f22',.13,.02,.15,0,0,0],['klot','#f7f2e6',.02,.01,.02,.02,.012,.03],['klot','#f7f2e6',.02,.01,.02,-.025,.012,.01],['klot','#f7f2e6',.02,.01,.02,.01,.012,-.035]],1],
@@ -1262,7 +1272,7 @@ function geos(){if(IG)return IG;const T=THREE,P=(g,f)=>{const p=g.attributes.pos
     'klot':new T.SphereGeometry(.5,18,12),'ring':new T.TorusGeometry(.5,.13,8,14,Math.PI),'påse':P(new T.IcosahedronGeometry(1,3),(x,y,z)=>1+.16*Math.sin(x*5.1+y*3.7)*Math.cos(z*4.3+x*2.1)+.08*Math.sin(y*9.3+z*7.1)),'flaska':bt}}
 function mkItem(id){const T=THREE,g=new T.Group(),D=geos();
   for(const [f,c,sx,sy,sz,x=0,y=0,z=0,rx=0,ry=0,rz=0,o={}] of IT[id][2]){
-    const m=new T.Mesh(D[f],new T.MeshStandardMaterial({color:o.tx!==undefined?0xffffff:lin(c),map:o.tx!==undefined?textTex(o,c):null,roughness:o.me?.3:o.op?.12:.65,metalness:o.me?.75:0,transparent:!!o.op,opacity:o.op||1,side:f==='tub'?T.DoubleSide:T.FrontSide}));
+    const tx=o.tx!==undefined?textTex(o,c):null,fg=tx?new T.Color(1,1,1):lin(c),m=new T.Mesh(D[f],new T.MeshStandardMaterial({color:fg,map:tx,emissive:fg,emissiveMap:tx,emissiveIntensity:o.op?.1:.24,roughness:o.me?.3:o.op?.12:.65,metalness:o.me?MET:0,transparent:!!o.op,opacity:o.op||1,side:f==='tub'?T.DoubleSide:T.FrontSide}));
     m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;g.add(m)}
   g.userData.id=id;return g}
 // lägg ett föremål på marken så att det vilar på ytan
@@ -1283,7 +1293,7 @@ function aimItem(ndc,maxD,maxA){const r=aim(ndc);let q=null,bd=maxA;const v=new 
   for(const it of G.list){if(it.gone)continue;v.copy(it.o.position);v.y+=.04;v.sub(r.origin);const d=v.length();if(d>maxD)continue;const a=v.angleTo(r.direction);if(a<bd){bd=a;q=it}}return q}
 const place=(x,z,yaw,pitch=-.12)=>{V.pos={x,z};V.vel={x:0,z:0};V.yaw=yaw;V.pitch=pitch};
 const daylight=()=>{if(V.eve&&!V.jul){G.eve=true;V.eve=false;applyLight()}};
-const boxMesh=(w,h,d,c,x,y,z,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.6},o)));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;G.grp.add(m);return m};
+const boxMesh=(w,h,d,c,x,y,z,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial(metOk(Object.assign({color:lin(c),roughness:.6},o))));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;G.grp.add(m);return m};
 
 const SPEL={
 /* 1. Kasta rätt: sortera från handen till rummets egna kärl */
@@ -1428,7 +1438,7 @@ bord:{get n(){return V.jul?'Julbordet':'Lagom på tallriken'},m:'Förebyggande',
   start(){const T=THREE;this.lim=60;this.svinn=0;this.n2=0;this.over=0;this.x=-5.4;const z=this.z=V.dc,x=this.x;
     this.mat=V.jul?[['prinskorv','#8f3f22'],['Janssons frestelse','#d9a648'],['julskinka','#dd9484'],['rödkål','#7a2350'],['köttbullar','#5f3820'],['risgrynsgröt','#f2ead6'],['brunkål','#7b5326']]:[['köttbullar','#5f3820'],['potatis','#e3c468'],['pasta','#ead79b'],['linsgryta','#b5581f'],['grönsaker','#5d8d3a'],['ris','#f2efe4']];
     boxMesh(.85,.05,3,'#7a5a3a',x,.76,z);boxMesh(.9,.012,3.06,V.jul?'#a3241b':'#e9e4d8',x,.79,z,{roughness:.9});boxMesh(.34,.006,3.08,'#f4efe2',x,.799,z,{roughness:.9});for(const a of[-1,1])for(const b of[-1,1])boxMesh(.06,.74,.06,'#5d4229',x+a*.33,.37,z+b*1.35);
-    const cyl=(a,b,h,c,X,Y,Z,o)=>{const m=new T.Mesh(new T.CylinderGeometry(a,b,h,28),new T.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.35},o)));m.position.set(X,Y,Z);m.castShadow=true;G.grp.add(m);return m};
+    const cyl=(a,b,h,c,X,Y,Z,o)=>{const m=new T.Mesh(new T.CylinderGeometry(a,b,h,28),new T.MeshStandardMaterial(metOk(Object.assign({color:lin(c),roughness:.35},o))));m.position.set(X,Y,Z);m.castShadow=true;G.grp.add(m);return m};
     cyl(.17,.11,.022,'#f7f6f2',x+.17,.815,z);cyl(.12,.12,.004,'#e4e8ec',x+.17,.828,z);this.hog=new T.Mesh(geos()['påse'],new T.MeshStandardMaterial({roughness:.8}));this.hog.position.set(x+.17,.83,z);G.grp.add(this.hog);
     for(const s of[-1,1]){cyl(.15,.11,.07,'#37474f',x-.08,.835,z+s*.5);const m=new T.Mesh(geos()['påse'],new T.MeshStandardMaterial({color:lin(this.mat[s>0?1:2][1]),roughness:.8}));m.scale.set(.12,.05,.12);m.position.set(x-.08,.865,z+s*.5);G.grp.add(m);
       cyl(.02,.02,.2,'#f4efe2',x-.2,.9,z+s*.25);const f=cyl(.012,.012,.04,'#ffd27a',x-.2,1.02,z+s*.25);f.material=new T.MeshBasicMaterial({color:new T.Color(3,1.7,.6)});cyl(.045,.05,.02,'#b08d3c',x-.2,.812,z+s*.25,{metalness:.7})}
@@ -1584,7 +1594,7 @@ function julBuild(sc,p){const T=THREE,{L,W,dc,dw,dz0,dz1,TT,DH,EH,g,add,std,wins
   sc.children.slice(n0).forEach(o=>{if(o.position.x>-1||o.isInstancedMesh||o.isLine)V.fix.push(o)})}
 
 function julLjus(){const e=V.eve;// dagen är en blek vinterdag, kvällen den blå timmen
-  V.sun.color.copy(lin(e?'#8fa9de':'#ffe3bf'));V.sun.intensity=e?.55:1.7;V.hemi.color.copy(lin(e?'#8ba3d8':'#dbe6f2'));V.hemi.groundColor.copy(lin(e?'#4d5a7a':'#aab4c0'));V.hemi.intensity=e?.34:.5;
+  V.sun.color.copy(lin(e?'#8fa9de':'#ffe3bf'));V.sun.intensity=e?.55:1.7;V.hemi.color.copy(lin(e?'#8ba3d8':'#dbe6f2'));V.hemi.groundColor.copy(lin(e?'#8492b4':'#aab4c0'));V.hemi.intensity=e?.6:.55;
   V.skyU.top.value.copy(lin(e?'#0c1738':'#7ea6cc'));V.skyU.hor.value.copy(lin(e?'#3d548c':'#e9e6e2'));V.skyU.sunC.value.copy(e?new THREE.Color(.05,.06,.08):new THREE.Color(1,.85,.65));V.skyU.cloudC.value.copy(e?new THREE.Color(.035,.05,.1):new THREE.Color(.86,.89,.93));
   V.beam.set(.6,.75,1).multiplyScalar(e?.05:.2);V.scene.fog.color.copy(V.skyU.hor.value).multiplyScalar(e?.8:1);V.yardL.intensity=e?1.25:.15;V.stars.visible=e;V.snoU.value=e?.75:1;V.winM.forEach(m=>m.emissiveIntensity=e?1.5:.35);V.lampM.color.setScalar(e?1.9:1.3)}
 function julTick(dt){for(const[i,f]of V.flam.entries())f.scale.set(1,2+.35*Math.sin(V.clock*9+i*2)+.2*Math.sin(V.clock*23+i),1);if(V.eve&&V.outL)V.outL.intensity=1.2+.09*Math.sin(V.clock*8)+.05*Math.sin(V.clock*21);

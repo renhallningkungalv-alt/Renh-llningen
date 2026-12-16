@@ -25,6 +25,7 @@ Varje verktyg är en enda fristående `index.html` utan byggsteg. Three.js r128 
 - `plan` är avfallsplanens mål och `tanke` är en egen kommentar. Blanda inte ihop dem.
 - Målen kommer från *Göteborgsregionen minskar avfallet* (avfallsplan till 2030): s. 11 och 13 matsvinn, s. 22 restavfall, s. 26 fysisk planering, s. 30 användarfokus, s. 34 nedskräpning, s. 55 genomsnittet 39 %.
 - Kontrollera ändringar i dator- och telefonformat, med smal gång (0,8 m), med kortsidan mot väggen och med ett litet rum.
+- Undvik svarta ytor: rita texturer på dukar i tvåpotensmått (`cv` med 128, 256, 512 eller `cvP`), håll metallvärdet under `MET` och låt `tryggaSkuggor()` vara kvar.
 
 ## Jultemat
 
