@@ -23,5 +23,12 @@ Varje verktyg är en enda fristående `index.html` utan byggsteg. Three.js r128 
 - Spelen ligger i avsnittet `SPEL I 3D-VYN`. Ett spel är en post i `SPEL` med `start`, `tick`, `act` och `res`. Föremålen beskrivs i `IT`.
 - Det som ett spel ställer ut ska ligga i `G.grp` och återställas i `stopGame()`. Spelen får inte påverka beräkningen.
 - `plan` är avfallsplanens mål och `tanke` är en egen kommentar. Blanda inte ihop dem.
-- Målen kommer från *Göteborgsregionen minskar avfallet* (avfallsplan till 2030): s. 22 restavfall, s. 26 fysisk planering, s. 30 användarfokus, s. 34 nedskräpning, s. 55 genomsnittet 39 %.
+- Målen kommer från *Göteborgsregionen minskar avfallet* (avfallsplan till 2030): s. 11 och 13 matsvinn, s. 22 restavfall, s. 26 fysisk planering, s. 30 användarfokus, s. 34 nedskräpning, s. 55 genomsnittet 39 %.
 - Kontrollera ändringar i dator- och telefonformat, med smal gång (0,8 m), med kortsidan mot väggen och med ett litet rum.
+
+## Jultemat
+
+- Ligger i avsnittet `JULTEMA` och styrs av `V.jul`. Det visas av sig självt från första advent till 13 januari, och användarens eget val sparas i `avfrum-jul`.
+- Julen är bara utseende och julavfall i spelen. Rummets mått, kärlen och beräkningen ska vara identiska med och utan tema.
+- Julavfall i `IT` har en fjärde post (`1`) och används bara när temat är på.
+- Kontrollera varje ändring i 3D-vyn både med och utan jultema.

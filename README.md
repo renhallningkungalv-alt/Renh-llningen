@@ -7,7 +7,7 @@ Webbverktyg för renhållningsenheten i Kungälvs kommun, publicerade med GitHub
 | `/` | Startsida med val av verktyg |
 | `/avfallskalkylator-2027/` | Avfallskalkylator enligt avfallstaxa 2027 |
 | `/avfallskalkylator-2026/` | Avfallskalkylator enligt avfallstaxa 2026 |
-| `/avfallsutrymme/` | Dimensionering av avfallsutrymme, med 3D-vy och fyra spel |
+| `/avfallsutrymme/` | Dimensionering av avfallsutrymme, med 3D-vy, fem spel och jultema i säsong |
 
 ## Ändra startsidan
 
